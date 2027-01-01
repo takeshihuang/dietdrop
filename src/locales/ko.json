@@ -7,7 +7,7 @@
   "connect": "AI 연결",
   "settings": "설정",
   "close": "닫기",
-  "askAi": "준비됐습니다. AI에게 “DietDrop의 최신 항목을 분석해 줘”라고 말하세요",
+  "askAi": "AI에게 맡기기",
   "imageTitle": "이미지는 AI에 직접 보내는 편이 좋습니다",
   "imageBody": "이미지가 {count}장 있습니다. 텍스트로 바꿔도 토큰이 절약되지 않고 그림, 색상, 레이아웃이 사라집니다. 글자만 필요할 때 변환하세요.",
   "imageSkip": "이미지 건너뛰기",
@@ -53,7 +53,7 @@
   "connectBody": "연결하면 몬스터가 정리한 자료를 AI가 직접 읽습니다. 복사해 붙여넣을 필요가 없습니다. 아래 세 단계를 한 번만 하세요. 읽기만 하고 수정하지 못합니다.",
   "connectTerminal": "복사한 뒤 “터미널”을 열고(⌘+스페이스, “터미널” 입력) 붙여넣고 Return을 누르세요",
   "connectJson": "설정 파일의 mcpServers에 합치세요. Claude Desktop: 설정 → 개발자 → 구성 편집. Cursor: 홈 폴더의 .cursor/mcp.json. Antigravity: .gemini/config/mcp_config.json",
-  "connectOther": "MCP를 지원하지 않는 AI(웹 채팅 등)에서는 완료된 항목의 ‘요점 복사’를 누르고 붙여넣으세요. 전문이 필요하면 ‘폴더 열기’에서 파일을 첨부하세요.",
+  "connectOther": "MCP를 지원하지 않는 AI(웹 채팅 등)에서는 완료된 항목의 ‘AI에게 맡기기’에서 ‘요점 복사’를 누르고 붙여넣으세요. 전문이 필요하면 ‘폴더 열기’에서 파일을 첨부하세요.",
   "moveApp": "먼저 앱을 응용 프로그램 폴더로 옮긴 뒤 다시 여세요. 그러지 않으면 재시동 후 이 설정이 작동하지 않습니다.",
   "language": "언어",
   "outbox": "출력 폴더",
@@ -97,5 +97,12 @@
   "connectTry": "DietDrop으로 가장 최근 자료를 읽고 핵심을 알려줘.",
   "connectStep3Hint": "먼저 몬스터에게 하나 이상 먹이세요. 처음에는 DietDrop을 사용해도 되는지 물을 수 있으니 허용하세요. 내용을 말하면 연결된 것입니다.",
   "otherAi": "다른 AI",
-  "otherAiHint": "MCP를 지원하면 연결할 수 있습니다. 복사해서 그 앱의 MCP 설정에 붙여넣으세요"
+  "otherAiHint": "MCP를 지원하면 연결할 수 있습니다. 복사해서 그 앱의 MCP 설정에 붙여넣으세요",
+  "askWhich": "“{name}” 준비가 끝났습니다. 어느 AI에게 맡길까요?",
+  "askHint": "누르면 그 AI가 열리고 프롬프트도 채워집니다. 연결하지 않은 AI에는 ‘요점 복사’ 후 붙여넣으세요.",
+  "askPrompt": "DietDrop으로 “{name}” 자료를 읽고 핵심을 알려줘.",
+  "askOpened": "{name}을(를) 열었습니다. Return을 눌러 보내세요. 입력란이 비어 있으면 ⌘V로 붙여넣으세요.",
+  "askPaste": "프롬프트를 복사했습니다. {name}을(를) 직접 열고 ⌘V로 붙여넣어 보내세요.",
+  "askNone": "준비됐습니다. AI를 한 번만 연결하면 다음부터는 한 번 눌러 맡길 수 있습니다. 연결할 수 없는 AI에는 ‘요점 복사’ 후 붙여넣으세요.",
+  "copyHint": "연결하지 않은 AI에 붙여넣기용"
 }

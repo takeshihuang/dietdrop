@@ -192,7 +192,7 @@ def handle(message: Any, outbox: Path | None = None) -> dict[str, Any] | None:
         return _result(request_id, {
             "protocolVersion": asked if asked in SUPPORTED_VERSIONS else SUPPORTED_VERSIONS[0],
             "capabilities": {"tools": {}},
-            "serverInfo": {"name": "dietdrop", "title": "DietDrop", "version": "1.1.1"},
+            "serverInfo": {"name": "dietdrop", "title": "DietDrop", "version": "1.1.2"},
             "instructions": INSTRUCTIONS,
         })
     if method == "ping":

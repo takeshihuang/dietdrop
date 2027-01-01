@@ -7,7 +7,7 @@
   "connect": "連接 AI",
   "settings": "設定",
   "close": "關閉",
-  "askAi": "整理好了。到你的 AI 說：「分析 DietDrop 最新那份」",
+  "askAi": "交給 AI",
   "imageTitle": "圖片直接交給 AI 比較好",
   "imageBody": "這次有 {count} 張圖片。轉成文字不會比較省 token，還會漏掉畫面、顏色和版面。只想要圖裡的文字再轉。",
   "imageSkip": "略過圖片",
@@ -53,7 +53,7 @@
   "connectBody": "接好之後，AI 會自己去讀小怪獸整理好的資料，不用複製貼上。照下面三步做一次就好。它只能讀，不能改。",
   "connectTerminal": "按複製，打開「終端機」（按 ⌘ 加空白鍵，輸入「終端機」），貼上後按 Enter",
   "connectJson": "把這段合併進設定檔的 mcpServers。Claude Desktop 在「設定 → 開發者 → 編輯設定」，Cursor 是個人資料夾裡的 .cursor/mcp.json，Antigravity 是 .gemini/config/mcp_config.json",
-  "connectOther": "不支援 MCP 的 AI（例如網頁版聊天）：在完成的項目按「複製重點」再貼過去，要全文就按「打開資料夾」把檔案附上。",
+  "connectOther": "不支援 MCP 的 AI（例如網頁版聊天）：在完成的項目按「交給 AI」，選「複製重點」再貼過去，要全文就按「打開資料夾」把檔案附上。",
   "moveApp": "先把 App 拖進「應用程式」資料夾再打開，不然這個設定重開後會失效。",
   "language": "語言",
   "outbox": "輸出資料夾",
@@ -97,5 +97,12 @@
   "connectTry": "用 DietDrop 讀最新那份資料，告訴我重點。",
   "connectStep3Hint": "先餵小怪獸至少一樣東西。AI 第一次會問能不能使用 DietDrop，按「允許」。它說得出內容，就是接好了。",
   "otherAi": "其他 AI",
-  "otherAiHint": "只要它支援 MCP 就能接。按複製，貼到它的 MCP 設定裡"
+  "otherAiHint": "只要它支援 MCP 就能接。按複製，貼到它的 MCP 設定裡",
+  "askWhich": "「{name}」整理好了。要交給哪個 AI？",
+  "askHint": "按一下就會打開它，提示詞也會幫你填好。沒連接的 AI，按「複製重點」自己貼過去。",
+  "askPrompt": "用 DietDrop 讀「{name}」這份資料，告訴我重點。",
+  "askOpened": "{name} 打開了，按 Enter 送出就好。對話框如果是空的，按 ⌘V 貼上再送出。",
+  "askPaste": "提示詞已經複製好了。請自己打開 {name}，按 ⌘V 貼上再送出。",
+  "askNone": "整理好了。先連接你的 AI，只要做一次，之後按一下就能交給它。沒辦法連接的 AI，按「複製重點」貼過去。",
+  "copyHint": "貼給沒有連接的 AI 用"
 }

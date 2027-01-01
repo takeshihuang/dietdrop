@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from .analysis_pack import build_analysis_pack
-from .connect import ai_tools, connect_ai
+from .connect import ai_tools, ask_ai, connect_ai
 from .inputs import expand_inputs, process_input
 from .local_ai import RECOMMENDED_MODEL, inspect_local_ai, test_summary
 from .paths import SYSTEM_FILE_NAMES, is_user_source_file
@@ -219,6 +219,9 @@ def main() -> None:
     subparsers.add_parser("ai-tools")
     connect_parser = subparsers.add_parser("connect-ai")
     connect_parser.add_argument("target")
+    ask_parser = subparsers.add_parser("ask-ai")
+    ask_parser.add_argument("target")
+    ask_parser.add_argument("prompt")
     component_parser = subparsers.add_parser("install-component")
     component_parser.add_argument("component")
 
@@ -262,6 +265,8 @@ def main() -> None:
             result = ai_tools()
         elif args.command == "connect-ai":
             result = connect_ai(args.target)
+        elif args.command == "ask-ai":
+            result = ask_ai(args.target, args.prompt)
         elif args.command == "install-component":
             result = install_component(args.component)
         elif args.command == "install-model":

@@ -5,6 +5,8 @@ import { LANGUAGES, detectLanguage, setLanguage, t, type Key } from "./i18n";
 import { Monster } from "./monster";
 import "./styles.css";
 
+const AI_NAMES: Record<string, string> = { claude_code: "Claude Code", codex: "Codex", claude_desktop: "Claude Desktop", cursor: "Cursor", antigravity: "Antigravity" };
+
 type Config = { watch: string; outbox: string; obsidian_inbox: string; lang: string; model: string; summarize: boolean };
 type Item = { input: string; kind: string; name: string };
 type Result = {
@@ -211,13 +213,34 @@ function finishRow(row: HTMLLIElement, result: Result) {
     worthwhile ? t("savedShort", { percent: Math.round((1 - result.entry_tokens / result.full_tokens) * 100) }) : "",
     `${format(result.full_tokens)} → ${format(result.entry_tokens)}`,
   );
+  const ask = button(t("askAi"), () => offerAi(result), "primary");
+  drawRow(row, result.title, status, "ok", ask, open);
+  if (queue.length === 0 && !notice.classList.contains("warn")) void offerAi(result);
+}
+
+/** 轉好之後的下一步：列出已連接的 AI，按一下就打開它，提示詞一起帶過去。 */
+async function offerAi(result: Result) {
+  const tools = await invoke<AiTools>("ai_tools").then((info) => info.tools.filter((tool) => tool.connected && tool.found), () => []);
+  const prompt = t("askPrompt", { name: result.pack_dir.split("/").pop() ?? result.title });
   const copy = button(t("copy"), async () => {
     await navigator.clipboard.writeText(result.overview);
     copy.textContent = t("copied");
-    window.setTimeout(() => (copy.textContent = t("copy")), 1500);
   });
-  drawRow(row, result.title, status, "ok", copy, open);
-  if (queue.length === 0 && !notice.classList.contains("warn")) showNotice(t("askAi"));
+  copy.title = t("copyHint");
+  if (!tools.length) {
+    showNotice(t("askNone"), button(t("connect"), openConnect, "primary"), copy);
+    return;
+  }
+  const choices = tools.map(({ id }) =>
+    button(AI_NAMES[id], async () => {
+      await navigator.clipboard.writeText(prompt); // 萬一沒填進去，還能自己貼
+      const { opened } = await invoke<{ opened: boolean }>("ask_ai", { target: id, prompt }).catch(() => ({ opened: false }));
+      hint.textContent = t(opened ? "askOpened" : "askPaste", { name: AI_NAMES[id] });
+    }, "primary"),
+  );
+  showNotice(t("askWhich", { name: result.title }), ...choices, copy);
+  const hint = el("p", { className: "hint", textContent: t("askHint") });
+  notice.append(hint);
 }
 
 /** 把常見錯誤換成看得懂、知道下一步的話。 */
@@ -259,7 +282,6 @@ async function openConnect() {
     if (String(error).includes("PYTHON_MISSING")) return openSetup();
     return showNotice(String(error));
   }
-  const names: Record<string, string> = { claude_code: "Claude Code", codex: "Codex", claude_desktop: "Claude Desktop", cursor: "Cursor", antigravity: "Antigravity" };
   const rows = info.tools
     .filter((tool) => tool.found)
     .map((tool) => {
@@ -269,7 +291,7 @@ async function openConnect() {
         note.textContent = t("working");
         try {
           await invoke("connect_ai", { target: tool.id });
-          note.textContent = t("connectDone", { name: names[tool.id] });
+          note.textContent = t("connectDone", { name: AI_NAMES[tool.id] });
           act.textContent = t("connected");
         } catch (error) {
           note.textContent = String(error).includes("MOVE_APP_FIRST") ? t("moveApp") : String(error);
@@ -277,7 +299,7 @@ async function openConnect() {
         }
       }, tool.connected ? "ghost" : "primary");
       act.disabled = !info.stable_path;
-      return el("div", { className: "option" }, el("div", {}, el("strong", { textContent: names[tool.id] }), note), act);
+      return el("div", { className: "option" }, el("div", {}, el("strong", { textContent: AI_NAMES[tool.id] }), note), act);
     });
 
   const block = (name: string, hint: string, code: string) => {

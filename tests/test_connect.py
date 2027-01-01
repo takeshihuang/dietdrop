@@ -38,6 +38,19 @@ class ConnectTests(unittest.TestCase):
         status = {tool["id"]: tool for tool in connect.ai_tools()["tools"]}
         self.assertTrue(status["antigravity"]["connected"])
 
+    def test_ask_ai_encodes_the_prompt_and_falls_back(self):
+        calls = []
+
+        def fake_run(command, **_):
+            calls.append(command)
+            return type("R", (), {"returncode": 0 if len(calls) == 2 else 1})()
+
+        with patch.object(connect.subprocess, "run", fake_run):
+            self.assertTrue(connect.ask_ai("claude_code", "讀 A&B?")["opened"])
+        self.assertEqual(calls[1][1], "claude://code/new?q=%E8%AE%80%20A%26B%3F")
+        with patch.object(connect.subprocess, "run", return_value=type("R", (), {"returncode": 1})()):
+            self.assertFalse(connect.ask_ai("codex", "x")["opened"])
+
     def test_broken_config_is_left_alone(self):
         self.config.write_text("{broken", encoding="utf-8")
         with self.assertRaises(RuntimeError):

@@ -7,7 +7,7 @@
   "connect": "Connect AI",
   "settings": "Settings",
   "close": "Close",
-  "askAi": "Ready. Tell your AI: “Analyze the latest one in DietDrop”",
+  "askAi": "Ask AI",
   "imageTitle": "Images are better sent straight to your AI",
   "imageBody": "You added {count} image(s). Converting them does not save tokens, and it loses the picture, colors and layout. Convert only if you just need the text.",
   "imageSkip": "Skip images",
@@ -53,7 +53,7 @@
   "connectBody": "Once connected, your AI reads what the monster prepared by itself, with no copy and paste. Do these three steps once. It can only read, never change anything.",
   "connectTerminal": "Press Copy, open Terminal (press ⌘ and Space, then type Terminal), paste it and press Return",
   "connectJson": "Merge this into mcpServers in the config file. Claude Desktop: Settings → Developer → Edit Config. Cursor: .cursor/mcp.json in your home folder. Antigravity: .gemini/config/mcp_config.json",
-  "connectOther": "For an AI without MCP, such as a web chat: press “Copy overview” on a finished item and paste it. For the full text, press “Open folder” and attach the file.",
+  "connectOther": "For an AI without MCP, such as a web chat: press “Ask AI” on a finished item, then “Copy overview”, and paste it. For the full text, press “Open folder” and attach the file.",
   "moveApp": "Move the app to Applications and reopen it first. Otherwise this setup stops working after a restart.",
   "language": "Language",
   "outbox": "Output folder",
@@ -97,5 +97,12 @@
   "connectTry": "Use DietDrop to read my newest item and tell me the key points.",
   "connectStep3Hint": "Feed the monster at least one thing first. The AI may ask whether it can use DietDrop. Allow it. If it can tell you what is inside, you are connected.",
   "otherAi": "Another AI",
-  "otherAiHint": "Works with any app that supports MCP. Press Copy and paste it into that app’s MCP settings"
+  "otherAiHint": "Works with any app that supports MCP. Press Copy and paste it into that app’s MCP settings",
+  "askWhich": "“{name}” is ready. Which AI should read it?",
+  "askHint": "Press one to open it with the prompt already filled in. For an AI that is not connected, press Copy overview and paste it.",
+  "askPrompt": "Use DietDrop to read the pack “{name}” and tell me the key points.",
+  "askOpened": "{name} is open. Press Return to send. If the message box is empty, press ⌘V first.",
+  "askPaste": "The prompt is copied. Open {name} yourself, press ⌘V and send it.",
+  "askNone": "Ready. Connect your AI once, and from then on one press hands files to it. For an AI that cannot connect, press Copy overview and paste it.",
+  "copyHint": "For an AI that is not connected"
 }

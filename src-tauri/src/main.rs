@@ -267,6 +267,11 @@ fn connect_ai(app: tauri::AppHandle, target: String) -> Result<Value, String> {
 }
 
 #[tauri::command(async)]
+fn ask_ai(app: tauri::AppHandle, target: String, prompt: String) -> Result<Value, String> {
+    run_python_cli(&app, &["ask-ai", &target, "--", &prompt])
+}
+
+#[tauri::command(async)]
 fn import_all_to_obsidian(app: tauri::AppHandle) -> Result<Value, String> {
     let config = load_config()?;
     if config.obsidian_inbox.is_empty() {
@@ -383,6 +388,7 @@ fn main() {
             install_model,
             ai_tools,
             connect_ai,
+            ask_ai,
             import_all_to_obsidian,
             clean_outbox,
             load_config,

@@ -10,6 +10,7 @@ import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from .i18n import t
 from .paths import atomic_write_text
@@ -17,13 +18,23 @@ from .setup_env import mcp_config, mcp_command
 
 
 SERVER_NAME = "dietdrop"
+# 打開 AI 並把提示詞填進對話框的連結，照順序試。這些連結只填字，不會自動送出。
+PROMPT_LINKS = {
+    "claude_code": ("claude-cli://open?q={}", "claude://code/new?q={}"),
+    "codex": ("codex://new?prompt={}",),
+    "claude_desktop": ("claude://claude.ai/new?q={}",),
+    "cursor": ("cursor://anysphere.cursor-deeplink/prompt?text={}",),
+    "antigravity": ("antigravity://open?prompt={}",),
+}
+# 連結打不開時，至少把程式叫出來讓使用者自己貼
+FALLBACK_APPS = {"antigravity": "Antigravity IDE"}
 
 
 def _cli(name: str) -> str | None:
     """從 Finder 啟動時 PATH 很短，所以連常見安裝位置一起找。"""
     home = Path.home()
     folders = (home / ".local/bin", home / ".claude/local", home / ".npm-global/bin", home / ".bun/bin", home / ".volta/bin",
-               Path("/Applications/Codex.app/Contents/Resources"))
+               Path("/Applications/Codex.app/Contents/Resources"), Path("/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin"))
     return shutil.which(name, path=os.pathsep.join([os.environ.get("PATH", ""), *map(str, folders)]))
 
 
@@ -64,6 +75,20 @@ def connect_ai(target: str) -> dict[str, Any]:
     else:
         raise ValueError(f"Unknown AI tool: {target}")
     return {"id": target, "connected": True}
+
+
+def ask_ai(target: str, prompt: str) -> dict[str, Any]:
+    """打開 AI，把提示詞帶過去。"""
+    if target not in PROMPT_LINKS:
+        raise ValueError(f"Unknown AI tool: {target}")
+    attempts = [[link.format(quote(prompt, safe=""))] for link in PROMPT_LINKS[target]]
+    if target in FALLBACK_APPS:
+        attempts.append(["-a", FALLBACK_APPS[target]])
+    # 沒有程式認得這種連結時，open 會回傳失敗
+    for arguments in attempts:
+        if subprocess.run(["/usr/bin/open", *arguments], capture_output=True, check=False).returncode == 0:
+            return {"id": target, "opened": True}
+    return {"id": target, "opened": False}
 
 
 def _connect_cli(name: str) -> None:
