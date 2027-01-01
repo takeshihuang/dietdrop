@@ -19,7 +19,7 @@ You need macOS 14 or later on a Mac with Apple silicon (M1 or newer). Intel Macs
 1. Open the `.dmg` and drag DietDrop to Applications.
 2. The first time you open it, macOS says it cannot verify the developer, because the app has no paid Apple developer signature. Press Done, go to System Settings → Privacy & Security, scroll down and press Open Anyway.
 3. Press Set everything up. It checks your memory and disk space and installs only what your Mac can run. You never need Terminal, and nothing has to be installed first.
-4. Press Connect AI, then Connect, to link Claude Code, Codex, Claude Desktop or Cursor.
+4. Press Connect AI, then Connect, to link Claude Code, Codex, Claude Desktop, Cursor or Antigravity.
 
 To pick items yourself, open Choose myself:
 
@@ -52,7 +52,7 @@ Once connected, your AI reads what DietDrop converted by itself, with no copy an
 ![The Connect AI screen](docs/images/connect-en.png)
 
 1. **Feed the monster something first**, so there is something to test with.
-2. **Press Connect AI at the top right.** It lists the AI tools found on this Mac: Claude Code, Codex, Claude Desktop and Cursor. Press Connect next to the one you use.
+2. **Press Connect AI at the top right.** It lists the AI tools found on this Mac: Claude Code, Codex, Claude Desktop, Cursor and Antigravity. Press Connect next to the one you use.
 3. **Quit that AI completely, then open it again.** The red button only closes the window. Right-click the icon in the Dock and choose Quit. If you use it in Terminal, close that window and open a new one.
 4. **Paste this to your AI:**
 
@@ -66,14 +66,14 @@ If it can tell you what is inside, you are connected. From then on, just say "an
 
 **Not working?** First make sure you really quit and reopened the AI in step 3, which is the most common cause. If that does not help, press Reconnect in Connect AI and restart the AI again.
 
-**Your AI is not in the list?** Web chats cannot connect. Press Copy overview on a finished item and paste it. For other apps that support MCP, open "Set it up by hand" at the bottom of the screen and add that configuration.
+**Your AI is not in the list?** Web chats cannot connect. Press Copy overview on a finished item and paste it. For other apps that support MCP, find Another AI on the same screen, press Copy and paste it into that app's MCP settings.
 
 ## How to use it
 
 1. Drag files or folders to the monster, click its mouth to choose files, or paste a link.
 2. Tell your AI: "Analyze the latest one in DietDrop."
 
-Your AI reads over [MCP](https://modelcontextprotocol.io). It can only read the output folder. It cannot change anything or reach your other files. When you press Connect, DietDrop adds only its own entry to that tool's settings. Config files it edits directly (Claude Desktop, Cursor) are backed up first.
+Your AI reads over [MCP](https://modelcontextprotocol.io). It can only read the output folder. It cannot change anything or reach your other files. When you press Connect, DietDrop adds only its own entry to that tool's settings. Config files it edits directly (Claude Desktop, Cursor, Antigravity) are backed up first.
 
 If your AI does not support MCP, press Copy overview on a finished item and paste it.
 

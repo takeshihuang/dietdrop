@@ -31,6 +31,13 @@ class ConnectTests(unittest.TestCase):
         status = {tool["id"]: tool for tool in connect.ai_tools()["tools"]}
         self.assertTrue(status["claude_desktop"]["connected"])
 
+    def test_antigravity_works_without_an_existing_config(self):
+        connect.connect_ai("antigravity")
+        config = self.home / ".gemini/config/mcp_config.json"
+        self.assertIn("dietdrop", json.loads(config.read_text(encoding="utf-8"))["mcpServers"])
+        status = {tool["id"]: tool for tool in connect.ai_tools()["tools"]}
+        self.assertTrue(status["antigravity"]["connected"])
+
     def test_broken_config_is_left_alone(self):
         self.config.write_text("{broken", encoding="utf-8")
         with self.assertRaises(RuntimeError):

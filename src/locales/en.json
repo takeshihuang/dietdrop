@@ -52,7 +52,7 @@
   "installFailed": "Some items were not installed. Press again to continue:\n{error}",
   "connectBody": "Once connected, your AI reads what the monster prepared by itself, with no copy and paste. Do these three steps once. It can only read, never change anything.",
   "connectTerminal": "Press Copy, open Terminal (press ⌘ and Space, then type Terminal), paste it and press Return",
-  "connectJson": "Merge this into mcpServers in the config file. Claude Desktop: Settings → Developer → Edit Config. Cursor: .cursor/mcp.json in your home folder",
+  "connectJson": "Merge this into mcpServers in the config file. Claude Desktop: Settings → Developer → Edit Config. Cursor: .cursor/mcp.json in your home folder. Antigravity: .gemini/config/mcp_config.json",
   "connectOther": "For an AI without MCP, such as a web chat: press “Copy overview” on a finished item and paste it. For the full text, press “Open folder” and attach the file.",
   "moveApp": "Move the app to Applications and reopen it first. Otherwise this setup stops working after a restart.",
   "language": "Language",
@@ -89,11 +89,13 @@
   "offline": "No connection. Check your network and press again to continue.",
   "noAccess": "macOS did not let DietDrop read this file. Allow it in System Settings → Privacy & Security → Files & Folders, then drop it again.",
   "skippedDisk": "Skipped for lack of disk space: {list}. Free some space, then open Settings → Install or check tools.",
-  "noAiFound": "Claude Code, Codex, Claude Desktop and Cursor were not found on this Mac. Install one and come back, or set it up by hand below.",
+  "noAiFound": "Claude Code, Codex, Claude Desktop, Cursor and Antigravity were not found on this Mac. Install one and come back, or set it up by hand below.",
   "connectStep1": "Find the AI you use and press Connect",
   "connectStep2": "Quit that AI completely, then open it again",
   "connectStep2Hint": "The red button only closes the window. Right-click the app’s icon in the Dock and choose Quit. If you use it in Terminal, close that window and open a new one.",
   "connectStep3": "Paste this to your AI to check that it works",
   "connectTry": "Use DietDrop to read my newest item and tell me the key points.",
-  "connectStep3Hint": "Feed the monster at least one thing first. The AI may ask whether it can use DietDrop. Allow it. If it can tell you what is inside, you are connected."
+  "connectStep3Hint": "Feed the monster at least one thing first. The AI may ask whether it can use DietDrop. Allow it. If it can tell you what is inside, you are connected.",
+  "otherAi": "Another AI",
+  "otherAiHint": "Works with any app that supports MCP. Press Copy and paste it into that app’s MCP settings"
 }

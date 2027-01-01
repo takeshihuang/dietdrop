@@ -52,7 +52,7 @@
   "installFailed": "有项目没装成功，再点一次会接着装：\n{error}",
   "connectBody": "接好之后，AI 会自己去读小怪兽整理好的资料，不用复制粘贴。照下面三步做一次就好。它只能读，不能改。",
   "connectTerminal": "点复制，打开“终端”（按 ⌘ 加空格键，输入“终端”），粘贴后按回车",
-  "connectJson": "把这段合并进配置文件的 mcpServers。Claude Desktop 在“设置 → 开发者 → 编辑配置”，Cursor 是个人文件夹里的 .cursor/mcp.json",
+  "connectJson": "把这段合并进配置文件的 mcpServers。Claude Desktop 在“设置 → 开发者 → 编辑配置”，Cursor 是个人文件夹里的 .cursor/mcp.json，Antigravity 是 .gemini/config/mcp_config.json",
   "connectOther": "不支持 MCP 的 AI（例如网页版聊天）：在完成的项目按“复制重点”再粘贴过去，要全文就按“打开文件夹”把文件附上。",
   "moveApp": "先把 App 拖进“应用程序”文件夹再打开，不然这个设置重开后会失效。",
   "language": "语言",
@@ -89,11 +89,13 @@
   "offline": "网络连不上，确认网络后再点一次就会接着装。",
   "noAccess": "macOS 没让 DietDrop 读这个文件。到“系统设置 → 隐私与安全性 → 文件与文件夹”打开 DietDrop 的权限，再丢一次。",
   "skippedDisk": "硬盘空间不够，先没装：{list}。清出空间后，到“设置 → 安装或检查工具”再点一次。",
-  "noAiFound": "这台电脑没找到 Claude Code、Codex、Claude Desktop 或 Cursor。装好其中一个再回来点“连接”，或用下面的手动设置。",
+  "noAiFound": "这台电脑没找到 Claude Code、Codex、Claude Desktop、Cursor 或 Antigravity。装好其中一个再回来点“连接”，或用下面的手动设置。",
   "connectStep1": "找到你在用的 AI，点“连接”",
   "connectStep2": "把那个 AI 完全关掉，再重新打开",
   "connectStep2Hint": "只点窗口左上角的红色按钮不算关掉。请在屏幕下方 Dock 的图标上点右键，选“退出”。在终端里用的话，关掉那个窗口，再开一个新的。",
   "connectStep3": "把这句话贴给 AI，试试看有没有接上",
   "connectTry": "用 DietDrop 读最新那份资料，告诉我重点。",
-  "connectStep3Hint": "先喂小怪兽至少一样东西。AI 第一次会问能不能使用 DietDrop，点“允许”。它说得出内容，就是接好了。"
+  "connectStep3Hint": "先喂小怪兽至少一样东西。AI 第一次会问能不能使用 DietDrop，点“允许”。它说得出内容，就是接好了。",
+  "otherAi": "其他 AI",
+  "otherAiHint": "只要它支持 MCP 就能接。点复制，贴到它的 MCP 设置里"
 }

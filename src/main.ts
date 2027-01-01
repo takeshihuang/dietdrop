@@ -259,7 +259,7 @@ async function openConnect() {
     if (String(error).includes("PYTHON_MISSING")) return openSetup();
     return showNotice(String(error));
   }
-  const names: Record<string, string> = { claude_code: "Claude Code", codex: "Codex", claude_desktop: "Claude Desktop", cursor: "Cursor" };
+  const names: Record<string, string> = { claude_code: "Claude Code", codex: "Codex", claude_desktop: "Claude Desktop", cursor: "Cursor", antigravity: "Antigravity" };
   const rows = info.tools
     .filter((tool) => tool.found)
     .map((tool) => {
@@ -292,6 +292,17 @@ async function openConnect() {
       el("pre", { textContent: code }),
     );
   };
+  const otherCopy = button(t("copyCode"), async () => {
+    await navigator.clipboard.writeText(info.json);
+    otherCopy.textContent = t("copied");
+  });
+  otherCopy.disabled = !info.stable_path;
+  const other = el(
+    "div",
+    { className: "option" },
+    el("div", {}, el("strong", { textContent: t("otherAi") }), el("span", { textContent: t("otherAiHint") })),
+    otherCopy,
+  );
   const tryCopy = button(t("copyCode"), async () => {
     await navigator.clipboard.writeText(t("connectTry"));
     tryCopy.textContent = t("copied");
@@ -303,7 +314,7 @@ async function openConnect() {
     el("summary", { textContent: t("connectManual") }),
     block("Claude Code", t("connectTerminal"), info.claude_code),
     block("Codex", t("connectTerminal"), info.codex),
-    block("Claude Desktop, Cursor", t("connectJson"), info.json),
+    block("Claude Desktop, Cursor, Antigravity", t("connectJson"), info.json),
   );
   dialog(
     t("connect"),
@@ -312,7 +323,7 @@ async function openConnect() {
     el(
       "ol",
       { className: "steps" },
-      step(t("connectStep1"), ...(rows.length ? rows : [el("p", { textContent: t("noAiFound") })])),
+      step(t("connectStep1"), ...(rows.length ? rows : [el("p", { textContent: t("noAiFound") })]), other),
       step(t("connectStep2"), el("p", { className: "hint", textContent: t("connectStep2Hint") })),
       step(
         t("connectStep3"),

@@ -27,13 +27,19 @@ def _cli(name: str) -> str | None:
     return shutil.which(name, path=os.pathsep.join([os.environ.get("PATH", ""), *map(str, folders)]))
 
 
+def _app(*names: str) -> bool:
+    return any(Path(folder, f"{name}.app").exists() for name in names for folder in ("/Applications", Path.home() / "Applications"))
+
+
 def _json_targets() -> dict[str, tuple[Path, bool]]:
     """設定檔位置，以及這個工具有沒有裝。"""
     desktop = Path.home() / "Library/Application Support/Claude"
     cursor = Path.home() / ".cursor"
+    antigravity = Path.home() / ".gemini/config/mcp_config.json"  # App、IDE、agy 共用這一份
     return {
         "claude_desktop": (desktop / "claude_desktop_config.json", desktop.is_dir()),
-        "cursor": (cursor / "mcp.json", cursor.is_dir() and any(Path(p, "Cursor.app").exists() for p in ("/Applications", Path.home() / "Applications"))),
+        "cursor": (cursor / "mcp.json", cursor.is_dir() and _app("Cursor")),
+        "antigravity": (antigravity, _app("Antigravity", "Antigravity IDE") or bool(_cli("agy"))),
     }
 
 
