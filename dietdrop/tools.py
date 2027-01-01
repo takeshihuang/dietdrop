@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import sys
+import urllib.request
 from pathlib import Path
 
 
@@ -44,3 +45,8 @@ def estimate_tokens(text: str) -> int:
     """粗估 token：中日韓每字約 1，其他約 4 字元 1。只用來比較大小，不是精準數字。"""
     cjk = sum(1 for ch in text if "\u3040" <= ch <= "\u9fff" or "\uac00" <= ch <= "\ud7af")
     return cjk + (len(text) - cjk) // 4
+
+
+def local_open(request, timeout: float):
+    """連本機服務用。略過系統代理：公司網路或 VPN 的代理會把 127.0.0.1 也攔走。"""
+    return urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=timeout)

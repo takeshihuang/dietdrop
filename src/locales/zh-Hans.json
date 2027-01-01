@@ -26,7 +26,7 @@
   "problem_video_failed": "拿不到字幕，也下载不了声音",
   "problem_speech_missing": "这段没有字幕，要先到设置安装“语音转文字”",
   "problem_transcribe_failed": "转录失败，文件可能没有声音或已损坏",
-  "problem_document_unreadable": "读不出内容，格式不支持，或是扫描件还没装“文字识别”",
+  "problem_document_unreadable": "读不出内容。可能是格式不支持、文件有密码，或是扫描件但还没装“文字识别”",
   "problem_image_no_text": "图片里没读到文字，直接把图交给 AI",
   "setupTitle": "第一次使用，先装小帮手",
   "hardware": "这台电脑：{chip}，内存 {memory} GB，硬盘剩 {disk} GB",
@@ -85,5 +85,9 @@
   "reconnect": "重新连接",
   "connected": "已连接",
   "connectDone": "连好了，重开 {name} 就能用",
-  "connectManual": "手动设置"
+  "connectManual": "手动设置",
+  "offline": "网络连不上，确认网络后再点一次就会接着装。",
+  "noAccess": "macOS 没让 DietDrop 读这个文件。到“系统设置 → 隐私与安全性 → 文件与文件夹”打开 DietDrop 的权限，再丢一次。",
+  "skippedDisk": "硬盘空间不够，先没装：{list}。清出空间后，到“设置 → 安装或检查工具”再点一次。",
+  "noAiFound": "这台电脑没找到 Claude Code、Codex、Claude Desktop 或 Cursor。装好其中一个再回来点“连接”，或用下面的手动设置。"
 }

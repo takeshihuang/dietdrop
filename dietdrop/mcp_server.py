@@ -84,7 +84,7 @@ def configured_outbox() -> Path:
             break
         except (OSError, ValueError):
             continue
-    return Path(value) if value else Path.home() / "Documents" / "DietDrop" / "outbox"
+    return Path(value) if value else Path.home() / "DietDrop" / "outbox"
 
 
 def list_packs(outbox: Path, query: str = "", limit: int = 10) -> str:

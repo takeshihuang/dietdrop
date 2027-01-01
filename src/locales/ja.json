@@ -26,7 +26,7 @@
   "problem_video_failed": "字幕も音声も取得できませんでした",
   "problem_speech_missing": "字幕がありません。設定で「音声の文字起こし」を入れてください",
   "problem_transcribe_failed": "文字起こしに失敗しました。無音か破損の可能性があります",
-  "problem_document_unreadable": "内容を読み取れません。未対応の形式か、スキャンで「文字認識」が未導入です",
+  "problem_document_unreadable": "内容を読み取れません。未対応の形式、パスワード付き、または「文字認識」が未導入のスキャンの可能性があります",
   "problem_image_no_text": "文字が見つかりません。画像をAIに直接渡してください",
   "setupTitle": "はじめに必要なツールを入れます",
   "hardware": "このMac：{chip}、メモリ{memory} GB、空き容量{disk} GB",
@@ -85,5 +85,9 @@
   "reconnect": "再接続",
   "connected": "接続済み",
   "connectDone": "接続しました。{name}を再起動すると使えます",
-  "connectManual": "手動で設定"
+  "connectManual": "手動で設定",
+  "offline": "ネットワークに接続できません。確認してもう一度押すと続きから始めます。",
+  "noAccess": "macOSがこのファイルの読み取りを許可していません。「システム設定 → プライバシーとセキュリティ → ファイルとフォルダ」でDietDropを許可し、もう一度入れてください。",
+  "skippedDisk": "空き容量不足のため未導入：{list}。容量を空けてから「設定 → ツールの導入と確認」をもう一度押してください。",
+  "noAiFound": "このMacにClaude Code、Codex、Claude Desktop、Cursorが見つかりません。どれかを入れてから戻るか、下の手動設定を使ってください。"
 }

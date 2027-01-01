@@ -26,7 +26,7 @@
   "problem_video_failed": "자막과 오디오를 가져올 수 없습니다",
   "problem_speech_missing": "자막이 없습니다. 설정에서 ‘음성 텍스트 변환’을 먼저 설치하세요",
   "problem_transcribe_failed": "변환에 실패했습니다. 소리가 없거나 손상된 파일일 수 있습니다",
-  "problem_document_unreadable": "내용을 읽을 수 없습니다. 지원하지 않는 형식이거나, 스캔 파일인데 ‘문자 인식’이 설치되지 않았습니다",
+  "problem_document_unreadable": "내용을 읽을 수 없습니다. 지원하지 않는 형식이거나 암호가 걸렸거나, 스캔 파일인데 ‘문자 인식’이 설치되지 않았을 수 있습니다",
   "problem_image_no_text": "글자를 찾지 못했습니다. 이미지를 AI에 직접 보내세요",
   "setupTitle": "먼저 도우미를 설치합니다",
   "hardware": "이 Mac: {chip}, 메모리 {memory} GB, 남은 공간 {disk} GB",
@@ -85,5 +85,9 @@
   "reconnect": "다시 연결",
   "connected": "연결됨",
   "connectDone": "연결됐습니다. {name}을(를) 다시 시작하면 쓸 수 있습니다",
-  "connectManual": "직접 설정"
+  "connectManual": "직접 설정",
+  "offline": "네트워크에 연결할 수 없습니다. 확인한 뒤 다시 누르면 이어서 설치합니다.",
+  "noAccess": "macOS가 이 파일을 읽지 못하게 했습니다. 시스템 설정 → 개인정보 보호 및 보안 → 파일 및 폴더에서 DietDrop을 허용한 뒤 다시 넣으세요.",
+  "skippedDisk": "디스크 공간이 부족해 설치하지 않음: {list}. 공간을 확보한 뒤 설정 → 도구 설치 및 확인을 여세요.",
+  "noAiFound": "이 Mac에서 Claude Code, Codex, Claude Desktop, Cursor를 찾지 못했습니다. 하나를 설치한 뒤 다시 오거나 아래에서 직접 설정하세요."
 }

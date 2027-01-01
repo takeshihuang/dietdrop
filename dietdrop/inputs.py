@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -10,6 +11,7 @@ from .i18n import t
 from .images import IMAGE_EXTENSIONS
 from .mcp_server import overview
 from .paths import is_user_source_file
+from .setup_env import refresh_ytdlp, wake_ollama
 from .summarizer import OllamaSummarizer
 from .tools import estimate_tokens, progress
 from .url_router import classify_url
@@ -72,18 +74,27 @@ def _files_in(folder: Path) -> tuple[list[Path], int]:
 
 def process_input(value: str, outbox: Path, summarizer: OllamaSummarizer | None = None) -> dict[str, Any]:
     kind = input_kind(value)
+    if summarizer is not None and not summarizer.model.startswith("lmstudio/"):
+        wake_ollama()
     if is_url(value):
         if kind == "webpage":
             progress(t("抓取網頁", "Fetching the page"))
             result = build_webpage_pack(value, outbox, summarizer=summarizer)
             problem = "" if result["fetch_status"] == "fetched" else "web_failed"
         else:
+            refresh_ytdlp(max_age_hours=24 * 7)
             result = build_video_pack(value, outbox, summarizer=summarizer)
             problem = _transcript_problem(result)
+            if problem == "video_failed" and refresh_ytdlp(max_age_hours=1):
+                shutil.rmtree(result["pack_dir"], ignore_errors=True)  # 剛建立的失敗空包
+                result = build_video_pack(value, outbox, summarizer=summarizer)
+                problem = _transcript_problem(result)
     else:
         source = Path(value).expanduser()
         if not source.is_file():
-            raise FileNotFoundError(value)
+            raise FileNotFoundError(t(f"找不到檔案：{source}", f"File not found: {source}"))
+        if not _can_read(source):
+            raise PermissionError("NO_FILE_ACCESS")
         if kind == "media":
             result = build_media_file_pack(source, outbox, summarizer=summarizer)
             problem = _transcript_problem(result)
@@ -132,3 +143,13 @@ def _problem_detail(result: dict[str, Any]) -> str:
         if "failed" in value or "missing" in value:
             return value[:400]
     return ""
+
+
+def _can_read(path: Path) -> bool:
+    """macOS 沒放行時，要真的打開才知道。"""
+    try:
+        with path.open("rb") as file:
+            file.read(1)
+    except PermissionError:
+        return False
+    return True

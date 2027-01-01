@@ -14,5 +14,5 @@ if [ ! -x "$UV" ]; then
   UV_INSTALL_DIR="$SUPPORT/bin" UV_NO_MODIFY_PATH=1 /bin/sh "$INSTALLER" >&2
 fi
 if [ ! -x "$VENV/bin/python3" ]; then
-  UV_PYTHON_INSTALL_DIR="$SUPPORT/python" "$UV" venv --python 3.12 --managed-python "$VENV" >&2
+  UV_PYTHON_INSTALL_DIR="$SUPPORT/python" "$UV" venv --clear --python 3.12 --managed-python "$VENV" >&2
 fi

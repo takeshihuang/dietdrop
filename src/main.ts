@@ -174,7 +174,7 @@ async function runQueue() {
     try {
       finishRow(row, await invoke<Result>("process_input", { input: item.input }));
     } catch (error) {
-      drawRow(row, item.name, String(error), "bad");
+      drawRow(row, item.name, explain(error), "bad");
       monster.set("sad");
     }
     onProgress = null;
@@ -218,6 +218,14 @@ function finishRow(row: HTMLLIElement, result: Result) {
   });
   drawRow(row, result.title, status, "ok", copy, open);
   if (queue.length === 0 && !notice.classList.contains("warn")) showNotice(t("askAi"));
+}
+
+/** 把常見錯誤換成看得懂、知道下一步的話。 */
+function explain(error: unknown): string {
+  const text = String(error);
+  if (text.includes("NO_FILE_ACCESS") || /Operation not permitted/i.test(text)) return t("noAccess");
+  if (/resolve host|failed to connect|couldn.t connect|dns error|network is unreachable|client error \(Connect\)|timed out/i.test(text)) return t("offline");
+  return text;
 }
 
 async function openPath(path: string) {
@@ -296,7 +304,7 @@ async function openConnect() {
     t("connect"),
     el("p", { textContent: t("connectBody") }),
     ...(info.stable_path ? [] : [el("p", { className: "bad-text", textContent: t("moveApp") })]),
-    ...rows,
+    ...(rows.length ? rows : [el("p", { textContent: t("noAiFound") })]),
     el("p", { className: "hint", textContent: t("connectOther") }),
     manual,
   );
@@ -362,28 +370,30 @@ const component = (id: string): Step => ({ name: t(`comp_${id}` as Key), command
 const modelStep = (name: string): Step => ({ name, command: "install_model", args: { model: name } });
 
 /** 推薦安裝：缺什麼補什麼，放不下或這台不支援的就跳過，硬碟至少留 3 GB。 */
-function recommendedSteps(env: Environment): Step[] {
+function plan(env: Environment): { steps: Step[]; skipped: string[] } {
   let space = env.hardware.free_disk_gb - 3;
   const fits = (size: number) => size <= space && ((space -= size), true);
   const missing = (id: string) => env.components.find((item) => item.id === id && !item.installed && item.supported);
   const steps: Step[] = [];
+  const skipped: string[] = [];
   for (const id of ["base", "ocr", "speech"]) {
     const item = missing(id);
-    if (item && fits(item.size_gb)) steps.push(component(id));
+    if (item) fits(item.size_gb) ? steps.push(component(id)) : skipped.push(component(id).name);
   }
   // Ollama 沒有模型就沒用處，所以兩個一起裝或一起跳過
   const model = env.models.options.find((option) => option.name === env.models.recommended);
   if (model && env.installed_models.length === 0) {
     const ollama = missing("ollama");
     if (fits(model.size_gb + (ollama?.size_gb ?? 0))) steps.push(...(ollama ? [component("ollama")] : []), modelStep(model.name));
+    else skipped.push(component("ollama").name);
   }
-  return steps;
+  return { steps, skipped };
 }
 
 async function openSetup() {
   await refreshEnvironment();
   const env = environment;
-  const steps = env ? recommendedSteps(env) : [component("base")];
+  const { steps, skipped } = env ? plan(env) : { steps: [component("base")], skipped: [] };
   const status = el("p", { className: "hint setup-status" });
   status.setAttribute("role", "status");
   const bar = el("progress", { max: 100, hidden: true });
@@ -396,13 +406,15 @@ async function openSetup() {
     // 裝完第一輪再看一次還缺什麼：全新的電腦要先有基本工具，才問得到還能裝什麼
     if (everything && !failed.length) {
       await refreshEnvironment();
-      if (environment) failed.push(...(await runSteps(recommendedSteps(environment), status, bar)));
+      if (environment) failed.push(...(await runSteps(plan(environment).steps, status, bar)));
     }
     installing = false;
     await refreshEnvironment();
     if (!failed.length && environment?.ready) {
       box.close();
-      showNotice(t("installDone"), button(t("connect"), openConnect, "primary"));
+      const left = everything ? plan(environment).skipped : [];
+      const note = left.length ? `\n${t("skippedDisk", { list: left.join(", ") })}` : "";
+      showNotice(t("installDone") + note, button(t("connect"), openConnect, "primary"));
       return;
     }
     await openSetup();
@@ -416,9 +428,10 @@ async function openSetup() {
       button(t("quickInstall"), () => install(steps, true), "primary big"),
     );
     if (!env?.ready) quick.append(button(t("basicOnly"), () => install([component("base")], false), "text"));
-  } else {
+  } else if (!skipped.length) {
     quick.append(el("p", { textContent: t("allInstalled") }));
   }
+  if (skipped.length) quick.append(el("p", { className: "bad-text", textContent: t("skippedDisk", { list: skipped.join(", ") }) }));
 
   const box = dialog(
     env?.ready ? t("tools") : t("setupTitle"),
@@ -446,7 +459,7 @@ async function runSteps(steps: Step[], status: HTMLElement, bar: HTMLProgressEle
       await invoke(step.command, step.args);
       if (step.command === "install_model") await updateConfig({ model: step.args.model });
     } catch (error) {
-      failed.push(`${step.name}：${String(error)}`);
+      failed.push(`${step.name}：${explain(error)}`);
       if (step.args.component === "base") break; // 沒有基本工具，後面都裝不了
     }
     onProgress = null;

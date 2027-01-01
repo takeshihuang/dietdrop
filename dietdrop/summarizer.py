@@ -7,7 +7,7 @@ import urllib.error
 import urllib.request
 
 from .i18n import language_name, t
-from .tools import progress
+from .tools import local_open, progress
 
 
 MIN_MODEL_SIZE = 4.0  # 更小的模型常漏重點或編內容，不拿來做摘要
@@ -18,6 +18,21 @@ MAX_SUMMARY_CHUNKS = 12  # 每段約 15 秒，12 段約 3 分鐘；超過的段�
 def is_local_model(name: str) -> bool:
     """Ollama 的 :cloud 模型會把內容送到雲端，不能當成本機模型用。"""
     return "cloud" not in name.lower().partition(":")[2]
+
+
+LM_STUDIO = "http://127.0.0.1:1234/v1"
+LM_STUDIO_PREFIX = "lmstudio/"
+
+
+def lmstudio_models() -> list[str]:
+    """已經在用 LM Studio 的人不必再裝 Ollama；它的本機伺服器要先打開。"""
+    try:
+        with local_open(urllib.request.Request(f"{LM_STUDIO}/models"), 1.5) as response:
+            items = json.loads(response.read().decode("utf-8")).get("data", [])
+    except (OSError, ValueError, AttributeError):
+        return []
+    names = [str(item.get("id", "")) for item in items if isinstance(item, dict)]
+    return [LM_STUDIO_PREFIX + name for name in names if name and "embed" not in name.lower() and is_usable_model(name)]
 
 
 def is_usable_model(name: str) -> bool:
@@ -73,6 +88,8 @@ class OllamaSummarizer:
             return "", "skipped_large_model_not_default", model
         self.model = model
 
+        if model.startswith(LM_STUDIO_PREFIX):
+            return self._run_lmstudio(model, prompt)
         # num_ctx 要自己指定：Ollama 預設值放不下 7000 字，會默默砍掉前半段
         payload = json.dumps(
             {
@@ -90,7 +107,7 @@ class OllamaSummarizer:
             method="POST",
         )
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
+            with local_open(request, self.timeout_seconds) as response:
                 data = json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError:
             return "", "pending_summarizer_unavailable", model
@@ -102,15 +119,33 @@ class OllamaSummarizer:
             return "", "pending_empty_summary", model
         return summary, "rough_local", model
 
+    def _run_lmstudio(self, model: str, prompt: str) -> tuple[str, str, str]:
+        body = {
+            "model": model.removeprefix(LM_STUDIO_PREFIX),
+            "messages": [{"role": "user", "content": prompt}],
+            "max_tokens": 1200,
+            "temperature": 0.2,
+        }
+        request = urllib.request.Request(
+            f"{LM_STUDIO}/chat/completions", data=json.dumps(body).encode("utf-8"), headers={"Content-Type": "application/json"}
+        )
+        try:
+            with local_open(request, self.timeout_seconds) as response:
+                text = json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"] or ""
+        except (OSError, ValueError, KeyError, IndexError, TypeError):
+            return "", "pending_summarizer_unavailable", model
+        summary = re.sub(r"<think>.*?(</think>|$)", "", text, flags=re.DOTALL).strip()
+        return (summary, "rough_local", model) if summary else ("", "pending_empty_summary", model)
+
     def _detect_model(self) -> str:
         request = urllib.request.Request(f"{self.host}/api/tags", method="GET")
         try:
-            with urllib.request.urlopen(request, timeout=3.0) as response:
+            with local_open(request, 3.0) as response:
                 data = json.loads(response.read().decode("utf-8"))
         except (TimeoutError, socket.timeout, urllib.error.URLError, OSError):
-            return ""
+            return next(iter(lmstudio_models()), "")
         names = [item.get("name", "") for item in data.get("models", []) if item.get("name")]
-        return choose_preferred_model(names)
+        return choose_preferred_model(names) or next(iter(lmstudio_models()), "")
 
     def _build_prompt(self, text: str) -> str:
         return t(

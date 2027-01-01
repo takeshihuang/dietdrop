@@ -14,7 +14,7 @@ Inside lives the **Markdown Creature**. Bulky files go in, slim Markdown comes o
 
 Get the `.dmg` from **[Releases](https://github.com/takeshihuang/dietdrop/releases/latest)**.
 
-You need macOS 13 or later on a Mac with Apple silicon (M1 or newer).
+You need macOS 14 or later on a Mac with Apple silicon (M1 or newer). Intel Macs and Windows are not supported for now.
 
 1. Open the `.dmg` and drag DietDrop to Applications.
 2. The first time you open it, macOS says it cannot verify the developer, because the app has no paid Apple developer signature. Press Done, go to System Settings → Privacy & Security, scroll down and press Open Anyway.
@@ -41,7 +41,9 @@ To pick items yourself, open Choose myself:
 | 24 GB or more | `gemma3:12b` runs well |
 | 48 GB or more | `gemma3:27b` runs well |
 
-These are estimates from model size and memory. Models smaller than 4b are not offered because their summaries are not good enough. Only Ollama is supported for now.
+These are estimates from model size and memory. Models smaller than 4b are not offered because their summaries are not good enough.
+
+**Do I have to use Ollama?** No. Set everything up installs Ollama because it is the easiest route. If you already use [LM Studio](https://lmstudio.ai), turn on its local server (default port 1234, context length 8192 or more) and DietDrop uses the models you have instead of installing Ollama. Converting works without either.
 
 ## How to use it
 
@@ -75,9 +77,26 @@ What it cannot convert: files with a password or copy protection, content behind
 - **Where your data goes:** conversion, recognition, transcription and summaries all run on your Mac. The network is used to fetch links you paste, to download tools, and when your own AI reads the content.
 - **Web pages and documents can hide instructions aimed at AI.** The MCP server tells the AI to treat content as data, but that is not a guarantee. Be careful with sources you do not trust.
 
+## If you get stuck
+
+| What happens | What to do |
+|---|---|
+| The app will not open because the developer cannot be verified | Go to System Settings → Privacy & Security, scroll down and press Open Anyway. The button appears only after you try to open the app, and goes away after about an hour. If it is gone, open the app again |
+| No Open Anyway button on a work or school Mac | Your administrator turned it off. Ask them to allow the app |
+| Setup stops halfway | Check your network and disk space, then press Set everything up again. It continues from there |
+| Something was not installed | It was skipped for lack of disk space. Free some, then open Settings → Install or check tools |
+| macOS asks about access to Downloads or Desktop | Press Allow so DietDrop can read the files you drop in. To change it later, use System Settings → Privacy & Security → Files & Folders |
+| Your AI cannot find DietDrop | After pressing Connect, quit that AI tool completely and open it again. If you moved DietDrop, press Reconnect |
+| A video fails | DietDrop updates its downloader and tries again. If it still fails, the video probably needs a sign-in, is blocked in your region, or the site is blocking downloads for now |
+| No summary | Ollama is not running or has no model. Converting still works |
+
+Still stuck? Open an [issue](https://github.com/takeshihuang/dietdrop/issues) with a screenshot.
+
+**Updating:** download the new `.dmg` and drag the app over the old one in Applications. Your tools, settings and converted files stay.
+
 ## Uninstall
 
-Move the app to the Trash and delete `~/Library/Application Support/DietDrop`. Converted content is in `~/Documents/DietDrop`; keep it or delete it. Remove Ollama and its models separately.
+Move the app to the Trash and delete `~/Library/Application Support/DietDrop`. Converted content is in `~/DietDrop`; keep it or delete it. Remove Ollama and its models separately.
 
 ## Languages
 

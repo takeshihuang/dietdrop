@@ -22,7 +22,8 @@ SERVER_NAME = "dietdrop"
 def _cli(name: str) -> str | None:
     """從 Finder 啟動時 PATH 很短，所以連常見安裝位置一起找。"""
     home = Path.home()
-    folders = (home / ".local/bin", home / ".claude/local", home / ".npm-global/bin", home / ".bun/bin", home / ".volta/bin")
+    folders = (home / ".local/bin", home / ".claude/local", home / ".npm-global/bin", home / ".bun/bin", home / ".volta/bin",
+               Path("/Applications/Codex.app/Contents/Resources"))
     return shutil.which(name, path=os.pathsep.join([os.environ.get("PATH", ""), *map(str, folders)]))
 
 

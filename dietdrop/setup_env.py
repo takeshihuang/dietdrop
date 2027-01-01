@@ -22,7 +22,9 @@ from typing import Any
 
 from .i18n import t
 from .local_ai import inspect_local_ai
-from .tools import MANAGED_BIN, SUPPORT_DIR, progress, resolve_tool
+from .summarizer import lmstudio_models
+from .video_pack import WHISPER_REPO, whisper_model_path
+from .tools import MANAGED_BIN, SUPPORT_DIR, local_open, progress, resolve_tool
 
 
 GB = 1024**3
@@ -32,9 +34,9 @@ OLLAMA_TEAM_ID = "3MU9H2V9Y9"  # Ollama 官方的 Apple 開發者編號，下載
 DISK_RESERVE_GB = 5.0
 
 PIP_COMPONENTS = {
-    "base": ["markitdown[all]", "yt-dlp[default]", "deno", "imageio-ffmpeg"],
-    "ocr": ["ocrmac", "pypdfium2"],
-    "speech": ["mlx-whisper"],
+    "base": ["markitdown[all]>=0.1.5,<0.2", "yt-dlp[default]", "deno", "imageio-ffmpeg"],
+    "ocr": ["ocrmac>=1,<2", "pypdfium2"],
+    "speech": ["mlx-whisper>=0.4.3,<0.5"],
 }
 COMPONENT_SIZE_GB = {"base": 0.7, "ocr": 0.1, "speech": 2.6, "ollama": 0.8}
 
@@ -91,6 +93,7 @@ def hardware() -> dict[str, Any]:
 def environment_status() -> dict[str, Any]:
     machine = hardware()
     ai = inspect_local_ai()
+    local_models = ai["models"] + lmstudio_models()
     models = recommend_models(machine["memory_gb"], machine["free_disk_gb"])
     base_ok = _has_module("markitdown") and bool(resolve_tool("yt-dlp")) and bool(resolve_tool("ffmpeg"))
     speech_ok = _has_module("mlx_whisper") or _has_module("whisper")
@@ -107,8 +110,8 @@ def environment_status() -> dict[str, Any]:
         "hardware": machine,
         "components": components,
         "models": models,
-        "installed_models": ai["models"],
-        "selected_model": ai["selected_model"],
+        "installed_models": local_models,
+        "selected_model": ai["selected_model"] or next(iter(local_models), ""),
         "ready": base_ok,
     }
 
@@ -139,19 +142,40 @@ def _install_python_packages(component: str) -> None:
         raise RuntimeError(result.stderr.strip()[-600:])
     if component == "base":
         _link_ffmpeg(python)
+        (SUPPORT_DIR / "yt-dlp-updated").touch()
     if component == "speech":
         progress(t("下載語音模型，約 1.6 GB", "Downloading the speech model, about 1.6 GB"))
         script = "import sys; from huggingface_hub import snapshot_download; snapshot_download(sys.argv[1], local_dir=sys.argv[2])"
         target = SUPPORT_DIR / "models" / "whisper-large-v3-turbo"
         partial = target.with_name(target.name + ".partial")
-        if not target.is_dir():
+        if whisper_model_path() == WHISPER_REPO:  # 電腦裡已經有就不重複下載
             result = subprocess.run(
-                [str(python), "-c", script, "mlx-community/whisper-large-v3-turbo", str(partial)],
+                [str(python), "-c", script, WHISPER_REPO, str(partial)],
                 text=True, capture_output=True, check=False,
             )
             if result.returncode != 0:
                 raise RuntimeError(result.stderr.strip()[-600:])
             partial.rename(target)  # 下載完整才換成正式名稱，中斷時不會誤用半個模型
+
+
+def refresh_ytdlp(max_age_hours: float) -> bool:
+    """影片網站常改版，舊的 yt-dlp 會突然抓不到。太久沒更新就更新一次；失敗不影響使用。"""
+    uv, python, stamp = SUPPORT_DIR / "bin" / "uv", MANAGED_BIN / "python3", SUPPORT_DIR / "yt-dlp-updated"
+    if not uv.exists() or not python.exists():
+        return False
+    if stamp.exists() and time.time() - stamp.stat().st_mtime < max_age_hours * 3600:
+        return False
+    progress(t("更新影片下載工具", "Updating the video downloader"))
+    try:
+        result = subprocess.run(
+            [str(uv), "pip", "install", "--no-cache", "--upgrade", "--python", str(python), "yt-dlp[default]"],
+            capture_output=True, check=False, timeout=180,
+        )
+    except subprocess.TimeoutExpired:
+        return False
+    if result.returncode == 0:
+        stamp.touch()
+    return result.returncode == 0
 
 
 def _link_ffmpeg(python: Path) -> None:
@@ -189,11 +213,24 @@ def _verify_ollama(app: Path) -> None:
         raise RuntimeError(t("下載的 Ollama 簽章不對，沒有安裝。", "The downloaded Ollama app failed its signature check and was not installed."))
 
 
+def ollama_app() -> Path | None:
+    return next((app for app in (Path("/Applications/Ollama.app"), Path.home() / "Applications/Ollama.app") if app.is_dir()), None)
+
+
+def wake_ollama() -> None:
+    """重開機後 Ollama 可能沒開；有裝就幫忙打開，打不開也不影響轉檔。"""
+    if ollama_app() is not None:
+        try:
+            _start_ollama()
+        except RuntimeError:
+            pass
+
+
 def _start_ollama() -> None:
     if _ollama_running():
         return
     progress(t("啟動 Ollama", "Starting Ollama"))
-    subprocess.run(["/usr/bin/open", "-g", "-a", "Ollama"], capture_output=True, check=False)
+    subprocess.run(["/usr/bin/open", "-g", str(ollama_app() or "/Applications/Ollama.app")], capture_output=True, check=False)
     for _ in range(40):
         if _ollama_running():
             return
@@ -203,7 +240,7 @@ def _start_ollama() -> None:
 
 def _ollama_running() -> bool:
     try:
-        with urllib.request.urlopen(f"{OLLAMA_HOST}/api/version", timeout=2):
+        with local_open(f"{OLLAMA_HOST}/api/version", 2):
             return True
     except OSError:
         return False
@@ -216,7 +253,7 @@ def install_model(model: str) -> dict[str, Any]:
         f"{OLLAMA_HOST}/api/pull", data=json.dumps({"model": model}).encode("utf-8"), headers={"Content-Type": "application/json"}
     )
     try:
-        with urllib.request.urlopen(request, timeout=600) as response:
+        with local_open(request, 600) as response:
             read_pull_stream(response, model)
     except urllib.error.HTTPError as exc:
         raise RuntimeError(exc.read().decode("utf-8", "replace")[:300]) from exc

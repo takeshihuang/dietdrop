@@ -25,10 +25,11 @@ fn default_true() -> bool {
     true
 }
 
+/// 不放「文件」：那裡會跳權限視窗，AI 工具也可能被擋，還可能被 iCloud 搬上雲端。
 fn default_config(home: &str) -> AppConfig {
     AppConfig {
-        watch: format!("{home}/Documents/DietDrop/watch"),
-        outbox: format!("{home}/Documents/DietDrop/outbox"),
+        watch: format!("{home}/DietDrop/watch"),
+        outbox: format!("{home}/DietDrop/outbox"),
         obsidian_inbox: String::new(),
         lang: String::new(),
         model: String::new(),
@@ -67,28 +68,28 @@ fn managed_python(home: &str) -> PathBuf {
     support_dir(home).join("venv/bin/python3")
 }
 
-/// App 自己的環境優先，其次是使用者已經裝好 MarkItDown 的 Python。
-/// 都沒有就回傳 None，介面會帶使用者走安裝精靈。
+/// 正式版只用 App 自己的環境：使用者原本的 Python 版本和套件五花八門，缺一個就會轉檔失敗。
+/// 開發模式才借用開發者電腦上的 Python。
 fn find_python(home: &str) -> Option<PathBuf> {
     let managed = managed_python(home);
     if managed.exists() {
         return Some(managed);
     }
-    let mut candidates: Vec<PathBuf> = ["3.14", "3.13", "3.12", "3.11", "3.10"]
+    #[cfg(debug_assertions)]
+    return ["3.14", "3.13", "3.12", "3.11"]
         .iter()
         .map(|version| {
             PathBuf::from(format!(
                 "/Library/Frameworks/Python.framework/Versions/{version}/bin/python3"
             ))
         })
-        .collect();
-    candidates.push(PathBuf::from("/opt/homebrew/bin/python3"));
-    candidates.push(PathBuf::from("/usr/local/bin/python3"));
-    candidates
-        .into_iter()
-        .find(|python| python.exists() && has_markitdown(python))
+        .chain([PathBuf::from("/opt/homebrew/bin/python3")])
+        .find(|python| python.exists() && has_markitdown(python));
+    #[cfg(not(debug_assertions))]
+    None
 }
 
+#[cfg(debug_assertions)]
 fn has_markitdown(python: &Path) -> bool {
     Command::new(python)
         .args([
@@ -108,6 +109,11 @@ fn project_root(app: &tauri::AppHandle) -> Result<PathBuf, String> {
         .path()
         .resource_dir()
         .ok()
+        // App 路徑經過捷徑（例如裝在外接碟）時 Tauri 會拒絕回答，改從執行檔位置推算
+        .or_else(|| {
+            let exe = std::env::current_exe().ok()?.canonicalize().ok()?;
+            Some(exe.parent()?.parent()?.join("Resources"))
+        })
         .map(|dir| dir.join("python")) // 不能直接放 dietdrop：編譯時會和執行檔同名
         .filter(|dir| dir.join("dietdrop").is_dir());
     #[cfg(debug_assertions)]
@@ -397,7 +403,7 @@ mod tests {
         let config = default_config("/Users/example");
         assert_eq!(
             config.outbox,
-            "/Users/example/Documents/DietDrop/outbox"
+            "/Users/example/DietDrop/outbox"
         );
         assert_eq!(config.obsidian_inbox, "");
     }

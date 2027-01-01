@@ -11,10 +11,12 @@ from dietdrop import mcp_server
 from dietdrop.analysis_pack import build_analysis_pack, split_chunks
 from dietdrop.inputs import expand_inputs, input_kind, process_input
 from dietdrop.setup_env import read_pull_stream, recommend_models
-from dietdrop.summarizer import OllamaSummarizer, choose_preferred_model, summarize_chunks
+from dietdrop.summarizer import OllamaSummarizer, choose_preferred_model, lmstudio_models, summarize_chunks
 
 
 class FakeSummarizer:
+    model = "lmstudio/fake"
+
     def __init__(self, fail_after: int = 99):
         self.calls = 0
         self.fail_after = fail_after
@@ -93,6 +95,41 @@ class SummaryTests(unittest.TestCase):
         summarizer = OllamaSummarizer()
         with patch.object(summarizer, "_detect_model", return_value="llama3:70b"):
             self.assertEqual(summarizer.summarize("x")[1], "skipped_large_model_not_default")
+
+
+class LmStudioTests(unittest.TestCase):
+    """用假的 LM Studio 伺服器走一次真的 HTTP。"""
+
+    def test_models_and_summary(self):
+        import http.server
+        import threading
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def _send(self, body):
+                data = json.dumps(body).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def do_GET(self):
+                self._send({"data": [{"id": "google/gemma-3-4b"}, {"id": "tiny-1b"}, {"id": "text-embedding-nomic"}]})
+
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                self._send({"choices": [{"message": {"content": f"<think>hmm</think>- {body['model']}"}}]})
+
+            def log_message(self, *_args):
+                pass
+
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        with patch("dietdrop.summarizer.LM_STUDIO", f"http://127.0.0.1:{server.server_port}/v1"):
+            self.assertEqual(lmstudio_models(), ["lmstudio/google/gemma-3-4b"])
+            result = OllamaSummarizer(model="lmstudio/google/gemma-3-4b").summarize_section("x")
+        self.assertEqual(result, ("- google/gemma-3-4b", "rough_local", "lmstudio/google/gemma-3-4b"))
 
 
 class SetupTests(unittest.TestCase):

@@ -26,7 +26,7 @@
   "problem_video_failed": "Could not get subtitles or audio for this video",
   "problem_speech_missing": "No subtitles. Install “Speech to text” in Settings first",
   "problem_transcribe_failed": "Transcription failed. The file may be silent or damaged",
-  "problem_document_unreadable": "Nothing could be read. The format is unsupported, or it is a scan and “Text recognition” is not installed",
+  "problem_document_unreadable": "Nothing could be read. The format may be unsupported, the file may have a password, or it is a scan and “Text recognition” is not installed",
   "problem_image_no_text": "No text found. Send the image straight to your AI",
   "setupTitle": "First, install the helpers",
   "hardware": "This Mac: {chip}, {memory} GB memory, {disk} GB free",
@@ -85,5 +85,9 @@
   "reconnect": "Reconnect",
   "connected": "Connected",
   "connectDone": "Connected. Restart {name} to use it",
-  "connectManual": "Set up by hand"
+  "connectManual": "Set up by hand",
+  "offline": "No connection. Check your network and press again to continue.",
+  "noAccess": "macOS did not let DietDrop read this file. Allow it in System Settings → Privacy & Security → Files & Folders, then drop it again.",
+  "skippedDisk": "Skipped for lack of disk space: {list}. Free some space, then open Settings → Install or check tools.",
+  "noAiFound": "Claude Code, Codex, Claude Desktop and Cursor were not found on this Mac. Install one and come back, or set it up by hand below."
 }
