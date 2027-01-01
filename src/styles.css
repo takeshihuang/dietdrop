@@ -412,3 +412,13 @@ summary {
 .steps > li > .hint {
   margin: 6px 0 0;
 }
+
+.option .bad-text {
+  color: var(--amber);
+}
+
+.option .badge {
+  flex: none;
+  color: #6ee7a0;
+  font-weight: 600;
+}

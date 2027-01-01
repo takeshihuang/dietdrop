@@ -38,6 +38,19 @@ class ConnectTests(unittest.TestCase):
         status = {tool["id"]: tool for tool in connect.ai_tools()["tools"]}
         self.assertTrue(status["antigravity"]["connected"])
 
+    def test_moved_app_counts_as_not_connected(self):
+        connect.connect_ai("claude_desktop")
+        with patch.object(connect, "mcp_command", return_value=["python3", "/new/place/mcp_server.py"]):
+            self.assertFalse(connect._in_json(self.config))
+
+    def test_restart_is_needed_until_the_app_has_our_server(self):
+        app = "/Claude.app/Contents/MacOS/Claude"
+        claude = "10 1 /Applications/Claude.app/Contents/MacOS/Claude\n"
+        server = "python3 -B /Applications/DietDrop.app/Contents/Resources/python/dietdrop/mcp_server.py\n"
+        self.assertFalse(connect.needs_restart("", app))
+        self.assertTrue(connect.needs_restart(claude + "30 99 " + server, app))
+        self.assertFalse(connect.needs_restart(claude + "20 10 helper\n30 20 " + server, app))
+
     def test_ask_ai_encodes_the_prompt_and_falls_back(self):
         calls = []
 

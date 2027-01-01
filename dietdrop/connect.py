@@ -8,6 +8,7 @@ import json
 import os
 import shutil
 import subprocess
+import tomllib
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -62,6 +63,8 @@ def ai_tools() -> dict[str, Any]:
     ]
     for name, (config, found) in _json_targets().items():
         tools.append({"id": name, "found": found, "connected": _in_json(config)})
+    for tool in tools:
+        tool["needs_restart"] = tool["id"] == "claude_desktop" and tool["connected"] and _claude_desktop_needs_restart()
     return {"tools": tools, **mcp_config()}
 
 
@@ -125,13 +128,39 @@ def _connect_json(path: Path) -> None:
 
 def _in_json(path: Path) -> bool:
     try:
-        return SERVER_NAME in json.loads(path.read_text(encoding="utf-8")).get("mcpServers", {})
-    except (OSError, ValueError, AttributeError, TypeError):
+        return _is_current(json.loads(path.read_text(encoding="utf-8"))["mcpServers"][SERVER_NAME])
+    except (OSError, ValueError, KeyError, TypeError):
         return False
 
 
 def _in_codex(home: Path) -> bool:
     try:
-        return f"[mcp_servers.{SERVER_NAME}]" in (home / ".codex/config.toml").read_text(encoding="utf-8")
-    except OSError:
+        return _is_current(tomllib.loads((home / ".codex/config.toml").read_text(encoding="utf-8"))["mcp_servers"][SERVER_NAME])
+    except (OSError, ValueError, KeyError, TypeError):
         return False
+
+
+def _is_current(entry: dict[str, Any]) -> bool:
+    """設定要指向現在這個 App 才算連接；App 搬過位置就會再出現「連接」按鈕。"""
+    return [entry["command"], *entry.get("args", [])] == mcp_command()
+
+
+def _claude_desktop_needs_restart() -> bool:
+    """Claude Desktop 只在啟動時載入 MCP。它開著、底下卻沒有我們的伺服器，就是還沒重開。"""
+    result = subprocess.run(["/bin/ps", "-axo", "pid=,ppid=,command="], text=True, capture_output=True, check=False)
+    return needs_restart(result.stdout, "/Claude.app/Contents/MacOS/Claude")
+
+
+def needs_restart(processes: str, app: str) -> bool:
+    rows = [line.split(None, 2) for line in processes.splitlines()]
+    rows = [row for row in rows if len(row) == 3]
+    parents = {pid: parent for pid, parent, _ in rows}
+    running = {pid for pid, _, command in rows if command.endswith(app)}
+    for pid, _, command in rows:
+        if "dietdrop/mcp_server.py" not in command:
+            continue
+        while pid in parents:
+            if pid in running:
+                return False
+            pid = parents[pid]
+    return bool(running)

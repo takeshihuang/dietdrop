@@ -7,12 +7,17 @@ import "./styles.css";
 
 const AI_NAMES: Record<string, string> = { claude_code: "Claude Code", codex: "Codex", claude_desktop: "Claude Desktop", cursor: "Cursor", antigravity: "Antigravity" };
 
+// 各家連結能帶的字數上限；Claude Code 的官方上限是 5,000 字
+const PROMPT_LIMIT: Record<string, number> = { claude_code: 4900 };
+const DEFAULT_PROMPT_LIMIT = 12000;
+
 type Config = { watch: string; outbox: string; obsidian_inbox: string; lang: string; model: string; summarize: boolean };
 type Item = { input: string; kind: string; name: string };
 type Result = {
   title: string;
   pack_dir: string;
   overview: string;
+  handoff: string;
   problem: string;
   detail: string;
   reused: boolean;
@@ -29,7 +34,7 @@ type Environment = {
   ready: boolean;
 };
 type AiTools = {
-  tools: { id: string; found: boolean; connected: boolean }[];
+  tools: { id: string; found: boolean; connected: boolean; needs_restart?: boolean }[];
   claude_code: string;
   codex: string;
   json: string;
@@ -218,12 +223,22 @@ function finishRow(row: HTMLLIElement, result: Result) {
   if (queue.length === 0 && !notice.classList.contains("warn")) void offerAi(result);
 }
 
+/** 重點直接放進提示詞，AI 就算還沒載入 DietDrop 也答得出來；要看細節才用 MCP。 */
+function buildPrompt(result: Result, limit: number): string {
+  const name = result.pack_dir.split("/").pop() ?? result.title;
+  if (!result.handoff) return t("askPrompt", { name });
+  const head = `${t("askPrompt", { name })}\n${t("askRules", { name })}\n\n<dietdrop>\n`;
+  const tail = "\n</dietdrop>";
+  const text = result.handoff.replaceAll("</dietdrop>", "");
+  const room = limit - head.length - tail.length;
+  return head + (text.length > room ? `${text.slice(0, room - 2)}\n…` : text) + tail;
+}
+
 /** 轉好之後的下一步：列出已連接的 AI，按一下就打開它，提示詞一起帶過去。 */
 async function offerAi(result: Result) {
   const tools = await invoke<AiTools>("ai_tools").then((info) => info.tools.filter((tool) => tool.connected && tool.found), () => []);
-  const prompt = t("askPrompt", { name: result.pack_dir.split("/").pop() ?? result.title });
   const copy = button(t("copy"), async () => {
-    await navigator.clipboard.writeText(result.overview);
+    await navigator.clipboard.writeText(buildPrompt(result, DEFAULT_PROMPT_LIMIT));
     copy.textContent = t("copied");
   });
   copy.title = t("copyHint");
@@ -233,6 +248,7 @@ async function offerAi(result: Result) {
   }
   const choices = tools.map(({ id }) =>
     button(AI_NAMES[id], async () => {
+      const prompt = buildPrompt(result, PROMPT_LIMIT[id] ?? DEFAULT_PROMPT_LIMIT);
       await navigator.clipboard.writeText(prompt); // 萬一沒填進去，還能自己貼
       const { opened } = await invoke<{ opened: boolean }>("ask_ai", { target: id, prompt }).catch(() => ({ opened: false }));
       hint.textContent = t(opened ? "askOpened" : "askPaste", { name: AI_NAMES[id] });
@@ -285,21 +301,26 @@ async function openConnect() {
   const rows = info.tools
     .filter((tool) => tool.found)
     .map((tool) => {
-      const note = el("span", { textContent: tool.connected ? t("connected") : "" });
-      const act = button(t(tool.connected ? "reconnect" : "connectNow"), async () => {
+      const name = AI_NAMES[tool.id];
+      const note = el("span", { textContent: !tool.connected ? "" : t(tool.needs_restart ? "needsRestart" : "connectedHint", { name }) });
+      if (tool.needs_restart) note.className = "bad-text";
+      const locked = () => el("span", { className: "badge", textContent: `✓ ${t("connected")}` });
+      const row = el("div", { className: "option" }, el("div", {}, el("strong", { textContent: name }), note));
+      const act = button(t("connectNow"), async () => {
         act.disabled = true;
         note.textContent = t("working");
         try {
           await invoke("connect_ai", { target: tool.id });
-          note.textContent = t("connectDone", { name: AI_NAMES[tool.id] });
-          act.textContent = t("connected");
+          note.textContent = t("connectDone", { name });
+          act.replaceWith(locked());
         } catch (error) {
           note.textContent = String(error).includes("MOVE_APP_FIRST") ? t("moveApp") : String(error);
           act.disabled = false;
         }
-      }, tool.connected ? "ghost" : "primary");
+      }, "primary");
       act.disabled = !info.stable_path;
-      return el("div", { className: "option" }, el("div", {}, el("strong", { textContent: AI_NAMES[tool.id] }), note), act);
+      row.append(tool.connected ? locked() : act);
+      return row;
     });
 
   const block = (name: string, hint: string, code: string) => {

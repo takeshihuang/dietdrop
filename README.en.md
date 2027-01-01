@@ -21,6 +21,12 @@ You need macOS 14 or later on a Mac with Apple silicon (M1 or newer). Intel Macs
 3. Press Set everything up. It checks your memory and disk space and installs only what your Mac can run. You never need Terminal, and nothing has to be installed first.
 4. Press Connect AI, then Connect, to link Claude Code, Codex, Claude Desktop, Cursor or Antigravity.
 
+### Three things to do after installing
+
+1. **Press Connect.** Once is enough, even after you update DietDrop.
+2. **Quit your AI and open it again.** Switch to it and press ⌘Q. Closing the window is not enough: the AI will not see DietDrop and will look for your file elsewhere.
+3. **Try one file.** When it is ready, press Ask AI. If the AI can tell you what is inside, it works.
+
 To pick items yourself, open Choose myself:
 
 | Item | What it is for | Approximate size |
@@ -53,7 +59,7 @@ Once connected, your AI reads what DietDrop converted by itself, with no copy an
 
 1. **Feed the monster something first**, so there is something to test with.
 2. **Press Connect AI at the top right.** It lists the AI tools found on this Mac: Claude Code, Codex, Claude Desktop, Cursor and Antigravity. Press Connect next to the one you use.
-3. **Quit that AI completely, then open it again.** The red button only closes the window. Right-click the icon in the Dock and choose Quit. If you use it in Terminal, close that window and open a new one.
+3. **Quit that AI completely, then open it again.** Closing the window is not enough because it keeps running. Switch to that AI and press ⌘Q. If you use it in Terminal, close that window and open a new one.
 4. **Paste this to your AI:**
 
    ```
@@ -64,14 +70,14 @@ Once connected, your AI reads what DietDrop converted by itself, with no copy an
 
 If it can tell you what is inside, you are connected. From then on, one press hands a converted file to it. See [How to use it](#how-to-use-it).
 
-**Not working?** First make sure you really quit and reopened the AI in step 3, which is the most common cause. If that does not help, press Reconnect in Connect AI and restart the AI again.
+**Not working?** First make sure you really quit and reopened the AI in step 3, which is the most common cause. The Connect AI screen tells you whether Claude Desktop still needs a restart.
 
 **Your AI is not in the list?** Web chats cannot connect. Press Ask AI on a finished item, then Copy overview, and paste it. For other apps that support MCP, find Another AI on the same screen, press Copy and paste it into that app's MCP settings.
 
 ## How to use it
 
 1. Drag files or folders to the monster, click its mouth to choose files, or paste a link.
-2. When it is ready, DietDrop asks which AI should read it. Press the one you use. It opens with the prompt already filled in.
+2. When it is ready, DietDrop asks which AI should read it. Press the one you use. It opens with the prepared overview already in the message box.
 3. Press Return to send, and the AI reads it. If the message box is empty, press ⌘V first.
 
 To ask about an older item again, press Ask AI on its row. You can also just tell your AI: "Analyze the latest one in DietDrop."
@@ -112,7 +118,7 @@ What it cannot convert: files with a password or copy protection, content behind
 | Setup stops halfway | Check your network and disk space, then press Set everything up again. It continues from there |
 | Something was not installed | It was skipped for lack of disk space. Free some, then open Settings → Install or check tools |
 | macOS asks about access to Downloads or Desktop | Press Allow so DietDrop can read the files you drop in. To change it later, use System Settings → Privacy & Security → Files & Folders |
-| Your AI cannot find DietDrop | After pressing Connect, quit that AI tool completely and open it again. If you moved DietDrop, press Reconnect |
+| Your AI cannot find DietDrop | After pressing Connect, quit that AI tool completely and open it again. Updating DietDrop does not disconnect anything. If you moved it, the Connect button comes back. Press it once |
 | A video fails | DietDrop updates its downloader and tries again. If it still fails, the video probably needs a sign-in, is blocked in your region, or the site is blocking downloads for now |
 | No summary | Ollama is not running or has no model. Converting still works |
 
