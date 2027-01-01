@@ -1,4 +1,5 @@
 {
+  "tagline": "Drop files and videos in. Spend fewer AI tokens.",
   "dropTitle": "Drop anything here",
   "dropHint": "Documents, PDFs, videos, recordings or folders",
   "chooseFiles": "Choose files",
@@ -7,7 +8,7 @@
   "connect": "Connect AI",
   "settings": "Settings",
   "close": "Close",
-  "askAi": "Ready. Tell your AI: “Analyze the latest one in Markdown Inbox”",
+  "askAi": "Ready. Tell your AI: “Analyze the latest one in DietDrop”",
   "imageTitle": "Images are better sent straight to your AI",
   "imageBody": "You added {count} image(s). Converting them does not save tokens, and it loses the picture, colors and layout. Convert only if you just need the text.",
   "imageSkip": "Skip images",

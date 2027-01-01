@@ -1,4 +1,5 @@
 {
+  "tagline": "ファイルや動画を入れて、AIのトークンを節約",
   "dropTitle": "ここにドロップ",
   "dropHint": "文書、PDF、動画、録音、フォルダに対応",
   "chooseFiles": "ファイルを選択",
@@ -7,7 +8,7 @@
   "connect": "AIと接続",
   "settings": "設定",
   "close": "閉じる",
-  "askAi": "準備完了。AIに「Markdown Inboxの最新を分析して」と伝えてください",
+  "askAi": "準備完了。AIに「DietDropの最新を分析して」と伝えてください",
   "imageTitle": "画像はAIに直接渡すのがおすすめ",
   "imageBody": "画像が{count}枚あります。文字に変換してもトークンの節約にはならず、絵柄や色、レイアウトは失われます。文字だけ必要な場合に変換してください。",
   "imageSkip": "画像をスキップ",

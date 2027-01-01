@@ -1,6 +1,6 @@
 import unittest
 
-from md_inbox_app.summarizer import choose_preferred_model
+from dietdrop.summarizer import choose_preferred_model
 
 
 class SummarizerTests(unittest.TestCase):

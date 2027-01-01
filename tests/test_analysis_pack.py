@@ -2,7 +2,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from md_inbox_app.analysis_pack import build_analysis_pack
+from dietdrop.analysis_pack import build_analysis_pack
 
 
 class AnalysisPackTests(unittest.TestCase):

@@ -2,7 +2,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from md_inbox_app.paths import is_user_source_file, safe_markdown_name, unique_output_path
+from dietdrop.paths import is_user_source_file, safe_markdown_name, unique_output_path
 
 
 class PathTests(unittest.TestCase):
@@ -31,7 +31,7 @@ class PathTests(unittest.TestCase):
 
 class UniqueDirPathTests(unittest.TestCase):
     def test_keeps_dots_in_folder_name(self):
-        from md_inbox_app.paths import unique_dir_path
+        from dietdrop.paths import unique_dir_path
         with tempfile.TemporaryDirectory() as tmp:
             name = "Vercel 开源 1.8 万 star-abcd1234"
             self.assertEqual(unique_dir_path(Path(tmp), name).name, name)

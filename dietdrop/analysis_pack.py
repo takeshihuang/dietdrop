@@ -142,7 +142,7 @@ def _render_full(source: Path, source_type: str, markdown: str) -> str:
             f'source_path: "{source}"',
             f"source_type: {source_type}",
             f"converted_at: {datetime.now(timezone.utc).isoformat()}",
-            "converter: md_inbox_app",
+            "converter: dietdrop",
             "pack_role: full",
             "---",
             "",

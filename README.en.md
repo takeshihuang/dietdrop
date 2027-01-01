@@ -1,18 +1,22 @@
-# Markdown Inbox
+# DietDrop
 
 English · **[繁體中文](README.md)**
 
-Drop documents, videos and web pages into one window. They become Markdown on your own Mac, then Claude, Codex or another AI reads the key points by itself. Your AI does not have to swallow the full text, so you spend fewer tokens.
+**Drop files and videos in. Spend fewer AI tokens.**
+
+Videos, recordings, documents and web pages all go into one window, and DietDrop turns them into Markdown on your own Mac. Then tell Claude or Codex to take a look. Your AI reads the key points by itself and opens a section only when it needs the detail. No copy and paste, and no swallowing the full text.
+
+(The diet is for your tokens. This is not a food app.)
 
 ![Main window](docs/images/main-en.png)
 
 ## Download
 
-Get the `.dmg` from **[Releases](https://github.com/takeshihuang/markdown-inbox/releases/latest)**.
+Get the `.dmg` from **[Releases](https://github.com/takeshihuang/dietdrop/releases/latest)**.
 
 You need macOS 13 or later on a Mac with Apple silicon (M1 or newer).
 
-1. Open the `.dmg` and drag Markdown Inbox to Applications.
+1. Open the `.dmg` and drag DietDrop to Applications.
 2. The first time you open it, macOS says it cannot verify the developer, because the app has no paid Apple developer signature. Press Done, go to System Settings → Privacy & Security, scroll down and press Open Anyway.
 3. A setup assistant appears. Press Install once for the basics, then pick any extras. You never need Terminal.
 
@@ -28,7 +32,7 @@ The assistant checks your chip, memory and disk space, and marks which local mod
 ## How to use it
 
 1. Drag in files or folders, or paste a link.
-2. Tell your AI: "Analyze the latest one in Markdown Inbox."
+2. Tell your AI: "Analyze the latest one in DietDrop."
 
 Step 2 needs a one-time connection. Press Connect AI at the top right, then paste the command for Claude Code or Codex, or add the settings to Claude Desktop or Cursor. This uses [MCP](https://modelcontextprotocol.io). The AI can only read the output folder. It cannot change anything or reach your other files.
 
@@ -57,7 +61,7 @@ If your AI does not support MCP, press Copy overview on a finished item and past
 
 ## Uninstall
 
-Move the app to the Trash and delete `~/Library/Application Support/Markdown Inbox`. Converted content is in `~/Documents/MarkdownInboxApp`; keep it or delete it. Remove Ollama and its models separately.
+Move the app to the Trash and delete `~/Library/Application Support/DietDrop`. Converted content is in `~/Documents/DietDrop`; keep it or delete it. Remove Ollama and its models separately.
 
 ## Languages
 
@@ -66,8 +70,8 @@ The interface comes in 繁體中文, 简体中文, English, 日本語 and 한국
 ## Development
 
 ```
-UI src/ ──▶ Rust src-tauri/ ──subprocess──▶ Python md_inbox_app/
-AI tools ──MCP (stdio)──▶ md_inbox_app/mcp_server.py
+UI src/ ──▶ Rust src-tauri/ ──subprocess──▶ Python dietdrop/
+AI tools ──MCP (stdio)──▶ dietdrop/mcp_server.py
 ```
 
 You need Node.js, Rust and Python 3.11 or later. The tests also need `yt-dlp` and `ffmpeg`.

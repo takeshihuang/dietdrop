@@ -9,4 +9,4 @@ src-tauri/gen/
 # 內部規劃文件和重複的圖示檔，只留在本機
 docs/superpowers/
 build/* [0-9].icns
-build/MarkdownInbox.iconset/* [0-9].png
+build/DietDrop.iconset/* [0-9].png

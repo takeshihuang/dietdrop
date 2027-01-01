@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 
-SUPPORT_DIR = Path.home() / "Library" / "Application Support" / "Markdown Inbox"
+SUPPORT_DIR = Path.home() / "Library" / "Application Support" / "DietDrop"
 MANAGED_BIN = SUPPORT_DIR / "venv" / "bin"
 HOMEBREW_BIN = Path("/opt/homebrew/bin")
 EXTRA_BINS = (HOMEBREW_BIN, Path("/usr/local/bin"))

@@ -73,7 +73,7 @@ class ConversionPipeline:
             f'source_path: "{source}"',
             f"source_type: {source_type}",
             f"converted_at: {now}",
-            "converter: md_inbox_app",
+            "converter: dietdrop",
             "status: converted",
             f"summary_status: {summary_status}",
             f"summary_model: {summary_model or 'none'}",

@@ -83,7 +83,7 @@ function renderMain() {
       el(
         "header",
         {},
-        el("span", { className: "brand", textContent: "Markdown Inbox" }),
+        el("div", { className: "brand" }, el("strong", { textContent: "DietDrop" }), el("span", { textContent: t("tagline") })),
         el("nav", {}, button(t("connect"), openConnect, "text"), button(t("settings"), openSettings, "text")),
       ),
       drop,

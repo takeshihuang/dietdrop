@@ -4,7 +4,7 @@ import tempfile
 import types
 import unittest
 
-from md_inbox_app.converter import DocumentConverter
+from dietdrop.converter import DocumentConverter
 
 
 class ConverterTests(unittest.TestCase):

@@ -1,4 +1,5 @@
 {
+  "tagline": "파일과 동영상을 넣고 AI 토큰을 아끼세요",
   "dropTitle": "여기에 놓으세요",
   "dropHint": "문서, PDF, 동영상, 녹음, 폴더 모두 가능",
   "chooseFiles": "파일 선택",
@@ -7,7 +8,7 @@
   "connect": "AI 연결",
   "settings": "설정",
   "close": "닫기",
-  "askAi": "준비됐습니다. AI에게 “Markdown Inbox의 최신 항목을 분석해 줘”라고 말하세요",
+  "askAi": "준비됐습니다. AI에게 “DietDrop의 최신 항목을 분석해 줘”라고 말하세요",
   "imageTitle": "이미지는 AI에 직접 보내는 편이 좋습니다",
   "imageBody": "이미지가 {count}장 있습니다. 텍스트로 바꿔도 토큰이 절약되지 않고 그림, 색상, 레이아웃이 사라집니다. 글자만 필요할 때 변환하세요.",
   "imageSkip": "이미지 건너뛰기",

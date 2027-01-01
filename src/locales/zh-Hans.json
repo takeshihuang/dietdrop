@@ -1,4 +1,5 @@
 {
+  "tagline": "文件、视频丢进去，帮 AI 省 token",
   "dropTitle": "把东西丢进来",
   "dropHint": "文档、PDF、视频、录音、文件夹都可以",
   "chooseFiles": "选择文件",
@@ -7,7 +8,7 @@
   "connect": "连接 AI",
   "settings": "设置",
   "close": "关闭",
-  "askAi": "整理好了。到你的 AI 说：“分析 Markdown Inbox 最新那份”",
+  "askAi": "整理好了。到你的 AI 说：“分析 DietDrop 最新那份”",
   "imageTitle": "图片直接交给 AI 比较好",
   "imageBody": "这次有 {count} 张图片。转成文字不会更省 token，还会漏掉画面、颜色和版面。只想要图里的文字再转。",
   "imageSkip": "跳过图片",

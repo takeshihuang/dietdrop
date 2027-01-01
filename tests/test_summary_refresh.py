@@ -2,7 +2,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from md_inbox_app.summary_refresh import refresh_summary, status_label
+from dietdrop.summary_refresh import refresh_summary, status_label
 
 
 class FakeSummarizer:

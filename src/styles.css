@@ -55,9 +55,17 @@ header {
 }
 
 .brand {
+  display: grid;
+}
+
+.brand strong {
   color: var(--cyan);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 18px;
+}
+
+.brand span {
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .drop {

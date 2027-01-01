@@ -8,7 +8,7 @@ import unittest
 from contextlib import redirect_stdout
 from unittest.mock import patch
 
-from md_inbox_app.video_pack import build_video_pack, resolve_tool, _transcribe_audio
+from dietdrop.video_pack import build_video_pack, resolve_tool, _transcribe_audio
 
 
 class VideoPackTests(unittest.TestCase):
@@ -82,7 +82,7 @@ class VideoPackTests(unittest.TestCase):
 
             fake_result = {"text": "這是一段測試逐字稿內容。財務管理很重要。"}
 
-            with patch("md_inbox_app.video_pack._transcribe_audio", return_value=("這是一段測試逐字稿內容。財務管理很重要。", "transcribed")):
+            with patch("dietdrop.video_pack._transcribe_audio", return_value=("這是一段測試逐字稿內容。財務管理很重要。", "transcribed")):
                 result = build_video_pack(
                     url="https://video.test/transcribe",
                     outbox=Path(tmp),
@@ -126,7 +126,7 @@ class VideoPackTests(unittest.TestCase):
                 return subprocess.CompletedProcess(args, 0, stdout="", stderr="")
 
             transcript = "第一段重點。" * 900 + "\n\n" + "第二段證據。" * 900
-            with patch("md_inbox_app.video_pack._transcribe_audio", return_value=(transcript, "transcribed")):
+            with patch("dietdrop.video_pack._transcribe_audio", return_value=(transcript, "transcribed")):
                 result = build_video_pack(
                     url="https://video.test/long",
                     outbox=Path(tmp),
@@ -159,7 +159,7 @@ class VideoPackTests(unittest.TestCase):
                 (media / "audio.m4a").write_bytes(b"audio")
                 return subprocess.CompletedProcess(args, 0, stdout="", stderr="")
 
-            with patch("md_inbox_app.video_pack._transcribe_audio", return_value=("", "whisper_not_installed")):
+            with patch("dietdrop.video_pack._transcribe_audio", return_value=("", "whisper_not_installed")):
                 result = build_video_pack(
                     url="https://video.test/no-whisper",
                     outbox=Path(tmp),
@@ -186,7 +186,7 @@ class VideoPackTests(unittest.TestCase):
                 (media / "audio.m4a").write_bytes(b"audio")
                 return subprocess.CompletedProcess(args, 0, stdout="", stderr="")
 
-            with patch("md_inbox_app.video_pack._transcribe_audio", return_value=("逐字稿", "transcribed")):
+            with patch("dietdrop.video_pack._transcribe_audio", return_value=("逐字稿", "transcribed")):
                 result = build_video_pack(
                     url="https://video.test/brief",
                     outbox=Path(tmp),
@@ -219,7 +219,7 @@ class VideoPackReuseTests(unittest.TestCase):
     def test_same_url_reuses_transcribed_pack_without_download(self):
         with tempfile.TemporaryDirectory() as tmp:
             calls = []
-            with patch("md_inbox_app.video_pack._transcribe_audio", return_value=("逐字稿內容", "transcribed")):
+            with patch("dietdrop.video_pack._transcribe_audio", return_value=("逐字稿內容", "transcribed")):
                 first = build_video_pack(url="https://video.test/a", outbox=Path(tmp), runner=self._runner(calls))
             calls.clear()
             second = build_video_pack(url="https://video.test/a", outbox=Path(tmp), runner=self._runner(calls))
@@ -251,18 +251,18 @@ Language: zh-TW
 """
 
     def test_parse_vtt_strips_tags_and_rolling_duplicates(self):
-        from md_inbox_app.video_pack import parse_vtt
+        from dietdrop.video_pack import parse_vtt
         self.assertEqual(parse_vtt(self.VTT), [(1.0, "大家好"), (3.0, "今天講第二件事"), (65.0, "一分鐘後的新段落")])
 
     def test_format_timed_lines_adds_timestamps_and_paragraphs(self):
-        from md_inbox_app.video_pack import format_timed_lines
+        from dietdrop.video_pack import format_timed_lines
         self.assertEqual(
             format_timed_lines([(1.0, "大家好"), (3.0, "第二句"), (65.0, "新段落")]),
             "[00:01] 大家好\n[00:03] 第二句\n\n[01:05] 新段落",
         )
 
     def test_choose_subtitle_prefers_manual_and_never_machine_translated(self):
-        from md_inbox_app.video_pack import choose_subtitle
+        from dietdrop.video_pack import choose_subtitle
         vtt = [{"ext": "vtt"}]
         self.assertEqual(choose_subtitle({"subtitles": {"en": vtt, "zh-TW": vtt}}), ("zh-TW", False))
         self.assertEqual(choose_subtitle({"automatic_captions": {"zh-Hant": vtt, "en-orig": vtt}}), ("en-orig", True))

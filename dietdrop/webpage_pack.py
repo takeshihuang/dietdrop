@@ -13,7 +13,7 @@ from .paths import atomic_write_text, safe_markdown_name, unique_dir_path
 from .summarizer import OllamaSummarizer, summarize_chunks
 
 
-USER_AGENT = "MarkdownInbox/1.1 (+https://github.com/takeshihuang/markdown-inbox)"
+USER_AGENT = "DietDrop/1.1 (+https://github.com/takeshihuang/dietdrop)"
 
 
 def build_webpage_pack(

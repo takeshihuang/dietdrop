@@ -1,4 +1,5 @@
 {
+  "tagline": "檔案、影片丟進去，幫 AI 省 token",
   "dropTitle": "把東西丟進來",
   "dropHint": "文件、PDF、影片、錄音、資料夾都可以",
   "chooseFiles": "選擇檔案",
@@ -7,7 +8,7 @@
   "connect": "連接 AI",
   "settings": "設定",
   "close": "關閉",
-  "askAi": "整理好了。到你的 AI 說：「分析 Markdown Inbox 最新那份」",
+  "askAi": "整理好了。到你的 AI 說：「分析 DietDrop 最新那份」",
   "imageTitle": "圖片直接交給 AI 比較好",
   "imageBody": "這次有 {count} 張圖片。轉成文字不會比較省 token，還會漏掉畫面、顏色和版面。只想要圖裡的文字再轉。",
   "imageSkip": "略過圖片",

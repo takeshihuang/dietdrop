@@ -1,8 +1,8 @@
 import subprocess
 import unittest
 
-from md_inbox_app.local_ai import RECOMMENDED_MODEL, inspect_local_ai
-from md_inbox_app.local_ai import test_summary as run_summary_test
+from dietdrop.local_ai import RECOMMENDED_MODEL, inspect_local_ai
+from dietdrop.local_ai import test_summary as run_summary_test
 
 
 class LocalAiTests(unittest.TestCase):

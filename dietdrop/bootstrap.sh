@@ -1,8 +1,8 @@
 #!/bin/sh
 # 建立 App 自己的 Python 環境。使用者不需要先裝 Python 或 Homebrew。
-# 全部放在 ~/Library/Application Support/Markdown Inbox，刪掉那個資料夾就等於移除。
+# 全部放在 ~/Library/Application Support/DietDrop，刪掉那個資料夾就等於移除。
 set -eu
-SUPPORT="$HOME/Library/Application Support/Markdown Inbox"
+SUPPORT="$HOME/Library/Application Support/DietDrop"
 UV="$SUPPORT/bin/uv"
 VENV="$SUPPORT/venv"
 mkdir -p "$SUPPORT/bin"

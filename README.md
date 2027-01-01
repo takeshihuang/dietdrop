@@ -1,18 +1,22 @@
-# Markdown Inbox
+# DietDrop
 
 **[English](README.en.md)** · 繁體中文
 
-把文件、影片、網頁丟進一個窗口，先在你的電腦上整理成 Markdown，再讓 Claude、Codex 這類 AI 自己來讀重點。AI 不用一次吞下全文，省 token。
+**檔案、影片丟進去，幫 AI 省 token。**
+
+影片、錄音、文件、網頁都丟進同一個窗口，DietDrop 先在你的電腦上整理成 Markdown。接著跟 Claude 或 Codex 說一聲，AI 會自己來讀重點，需要細節才翻那一段，不用複製貼上，也不用一次吞下全文。
+
+（diet 是幫 token 減肥，跟飲食無關。）
 
 ![主畫面](docs/images/main.png)
 
 ## 下載
 
-到 **[Releases](https://github.com/takeshihuang/markdown-inbox/releases/latest)** 下載 `.dmg`。
+到 **[Releases](https://github.com/takeshihuang/dietdrop/releases/latest)** 下載 `.dmg`。
 
 需要 macOS 13 以上、Apple 晶片（M1 之後）的 Mac。
 
-1. 打開 `.dmg`，把 Markdown Inbox 拖進「應用程式」。
+1. 打開 `.dmg`，把 DietDrop 拖進「應用程式」。
 2. 第一次打開時，macOS 會說無法驗證開發者，因為這個 App 沒有付費的 Apple 開發者簽章。按「完成」，再到「系統設定 → 隱私權與安全性」，往下捲，按「強制打開」。
 3. 安裝精靈會自己跳出來。先按一次「安裝」裝好基本工具，再選其他想要的功能。全程不用開終端機。
 
@@ -28,7 +32,7 @@
 ## 怎麼用
 
 1. 把檔案、資料夾拖進窗口，或貼上網址。
-2. 到你的 AI 說：「分析 Markdown Inbox 最新那份。」
+2. 到你的 AI 說：「分析 DietDrop 最新那份。」
 
 第 2 步要先連接一次：按右上角「連接 AI」，照畫面把指令貼給 Claude Code 或 Codex，或把設定加進 Claude Desktop、Cursor。這是透過 [MCP](https://modelcontextprotocol.io) 連線，AI 只能讀輸出資料夾，不能修改，也碰不到其他檔案。
 
@@ -57,7 +61,7 @@
 
 ## 移除
 
-把 App 丟進垃圾桶，再刪掉 `~/Library/Application Support/Markdown Inbox`。轉好的內容在 `~/Documents/MarkdownInboxApp`，要留要刪都可以。Ollama 和它的模型要另外移除。
+把 App 丟進垃圾桶，再刪掉 `~/Library/Application Support/DietDrop`。轉好的內容在 `~/Documents/DietDrop`，要留要刪都可以。Ollama 和它的模型要另外移除。
 
 ## 語言
 
@@ -66,8 +70,8 @@
 ## 開發
 
 ```
-介面 src/ ──▶ Rust src-tauri/ ──子程序──▶ Python md_inbox_app/
-AI 工具 ──MCP（stdio）──▶ md_inbox_app/mcp_server.py
+介面 src/ ──▶ Rust src-tauri/ ──子程序──▶ Python dietdrop/
+AI 工具 ──MCP（stdio）──▶ dietdrop/mcp_server.py
 ```
 
 需要 Node.js、Rust，以及 Python 3.11 以上。測試另外要有 `yt-dlp` 和 `ffmpeg`。

@@ -27,8 +27,8 @@ fn default_true() -> bool {
 
 fn default_config(home: &str) -> AppConfig {
     AppConfig {
-        watch: format!("{home}/Documents/MarkdownInboxApp/watch"),
-        outbox: format!("{home}/Documents/MarkdownInboxApp/outbox"),
+        watch: format!("{home}/Documents/DietDrop/watch"),
+        outbox: format!("{home}/Documents/DietDrop/outbox"),
         obsidian_inbox: String::new(),
         lang: String::new(),
         model: String::new(),
@@ -40,23 +40,19 @@ fn support_dir(home: &str) -> PathBuf {
     PathBuf::from(home)
         .join("Library")
         .join("Application Support")
-        .join("Markdown Inbox")
+        .join("DietDrop")
 }
 
 fn config_path(home: &str) -> PathBuf {
     support_dir(home).join("config.json")
 }
 
-fn migrate_legacy_config(mut config: AppConfig, home: &str) -> AppConfig {
-    let legacy_root = format!("{home}/MarkdownInboxApp");
-    let documents_root = format!("{home}/Documents/MarkdownInboxApp");
-    if config.watch == format!("{legacy_root}/watch") {
-        config.watch = format!("{documents_root}/watch");
-    }
-    if config.outbox == format!("{legacy_root}/outbox") {
-        config.outbox = format!("{documents_root}/outbox");
-    }
-    config
+/// App 以前叫 Markdown Inbox；還沒有新設定時沿用舊的，資料夾才不會跑掉。
+fn readable_config_path(home: &str) -> Option<PathBuf> {
+    let legacy = PathBuf::from(home).join("Library/Application Support/Markdown Inbox/config.json");
+    [config_path(home), legacy]
+        .into_iter()
+        .find(|path| path.exists())
 }
 
 fn current_home() -> Result<String, String> {
@@ -112,14 +108,15 @@ fn project_root(app: &tauri::AppHandle) -> Result<PathBuf, String> {
         .path()
         .resource_dir()
         .ok()
-        .filter(|dir| dir.join("md_inbox_app").is_dir());
+        .map(|dir| dir.join("python")) // 不能直接放 dietdrop：編譯時會和執行檔同名
+        .filter(|dir| dir.join("dietdrop").is_dir());
     #[cfg(debug_assertions)]
     let bundled = bundled.or_else(|| {
         Path::new(env!("CARGO_MANIFEST_DIR"))
             .parent()
             .map(Path::to_path_buf)
     });
-    bundled.ok_or_else(|| "App files are missing; reinstall Markdown Inbox".to_string())
+    bundled.ok_or_else(|| "App files are missing; reinstall DietDrop".to_string())
 }
 
 fn run_python_cli(app: &tauri::AppHandle, args: &[&str]) -> Result<Value, String> {
@@ -129,7 +126,7 @@ fn run_python_cli(app: &tauri::AppHandle, args: &[&str]) -> Result<Value, String
     let mut command = Command::new(python);
     command
         .arg("-m")
-        .arg("md_inbox_app.cli")
+        .arg("dietdrop.cli")
         .args(args)
         .current_dir(&root)
         .env("PYTHONPATH", &root)
@@ -138,7 +135,7 @@ fn run_python_cli(app: &tauri::AppHandle, args: &[&str]) -> Result<Value, String
         .env("PYTHONIOENCODING", "utf-8");
     let lang = load_config()?.lang;
     if !lang.is_empty() {
-        command.env("MARKDOWN_INBOX_LANG", lang);
+        command.env("DIETDROP_LANG", lang);
     }
     let (success, stdout, stderr) = run_with_progress(app, command)?;
     if !success {
@@ -235,7 +232,7 @@ fn install_component(app: tauri::AppHandle, component: String) -> Result<Value, 
     // Python 套件一律裝進 App 自己的環境；沒有任何 Python 時也要先建立
     if component != "ollama" && !managed_python(&home).exists() || find_python(&home).is_none() {
         let mut command = Command::new("/bin/sh");
-        command.arg(project_root(&app)?.join("md_inbox_app/bootstrap.sh"));
+        command.arg(project_root(&app)?.join("dietdrop/bootstrap.sh"));
         let (success, stdout, stderr) = run_with_progress(&app, command)?;
         if !success {
             return Err(error_message(&stdout, &stderr));
@@ -280,14 +277,11 @@ fn clean_outbox(app: tauri::AppHandle) -> Result<Value, String> {
 #[tauri::command]
 fn load_config() -> Result<AppConfig, String> {
     let home = current_home()?;
-    let path = config_path(&home);
-    if !path.exists() {
+    let Some(path) = readable_config_path(&home) else {
         return Ok(default_config(&home));
-    }
-
-    let content = fs::read_to_string(&path).map_err(|error| error.to_string())?;
-    let config = serde_json::from_str(&content).map_err(|error| error.to_string())?;
-    Ok(migrate_legacy_config(config, &home))
+    };
+    let content = fs::read_to_string(path).map_err(|error| error.to_string())?;
+    serde_json::from_str(&content).map_err(|error| error.to_string())
 }
 
 #[tauri::command]
@@ -393,7 +387,7 @@ mod tests {
         let config = default_config("/Users/example");
         assert_eq!(
             config.outbox,
-            "/Users/example/Documents/MarkdownInboxApp/outbox"
+            "/Users/example/Documents/DietDrop/outbox"
         );
         assert_eq!(config.obsidian_inbox, "");
     }
@@ -402,7 +396,7 @@ mod tests {
     fn config_path_lives_in_application_support() {
         assert_eq!(
             config_path("/Users/example"),
-            PathBuf::from("/Users/example/Library/Application Support/Markdown Inbox/config.json")
+            PathBuf::from("/Users/example/Library/Application Support/DietDrop/config.json")
         );
     }
 
@@ -416,16 +410,19 @@ mod tests {
     }
 
     #[test]
-    fn migrate_legacy_config_moves_app_dirs_to_documents() {
-        let mut config = default_config("/Users/example");
-        config.outbox = "/Users/example/MarkdownInboxApp/outbox".to_string();
-        config.obsidian_inbox = "/custom/vault/inbox".to_string();
-        let migrated = migrate_legacy_config(config, "/Users/example");
-        assert_eq!(
-            migrated.outbox,
-            "/Users/example/Documents/MarkdownInboxApp/outbox"
-        );
-        assert_eq!(migrated.obsidian_inbox, "/custom/vault/inbox");
+    fn old_name_config_is_used_until_a_new_one_exists() {
+        let home = std::env::temp_dir().join(format!("dietdrop-test-{}", std::process::id()));
+        let root = home.to_str().unwrap();
+        assert_eq!(readable_config_path(root), None);
+        let old = home.join("Library/Application Support/Markdown Inbox/config.json");
+        fs::create_dir_all(old.parent().unwrap()).unwrap();
+        fs::write(&old, "{}").unwrap();
+        assert_eq!(readable_config_path(root), Some(old));
+        let new = config_path(root);
+        fs::create_dir_all(new.parent().unwrap()).unwrap();
+        fs::write(&new, "{}").unwrap();
+        assert_eq!(readable_config_path(root), Some(new));
+        fs::remove_dir_all(&home).unwrap();
     }
 
     #[test]

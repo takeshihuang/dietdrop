@@ -2,7 +2,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from md_inbox_app.cli import (
+from dietdrop.cli import (
     archive_processed_sources,
     build_latest_pack,
     build_video_url_pack,

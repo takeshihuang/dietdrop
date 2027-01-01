@@ -7,11 +7,11 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from md_inbox_app import mcp_server
-from md_inbox_app.analysis_pack import build_analysis_pack, split_chunks
-from md_inbox_app.inputs import expand_inputs, input_kind, process_input
-from md_inbox_app.setup_env import read_pull_stream, recommend_models
-from md_inbox_app.summarizer import OllamaSummarizer, choose_preferred_model, summarize_chunks
+from dietdrop import mcp_server
+from dietdrop.analysis_pack import build_analysis_pack, split_chunks
+from dietdrop.inputs import expand_inputs, input_kind, process_input
+from dietdrop.setup_env import read_pull_stream, recommend_models
+from dietdrop.summarizer import OllamaSummarizer, choose_preferred_model, summarize_chunks
 
 
 class FakeSummarizer:
@@ -63,12 +63,12 @@ class InputTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "a.pdf"
             source.write_bytes(b"not a pdf")
-            with patch("md_inbox_app.converter.DocumentConverter.convert", return_value=("x", "unsupported_conversion_failed")):
+            with patch("dietdrop.converter.DocumentConverter.convert", return_value=("x", "unsupported_conversion_failed")):
                 result = process_input(str(source), Path(tmp) / "outbox")
         self.assertEqual(result["problem"], "document_unreadable")
 
     def test_english_prompts(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"MARKDOWN_INBOX_LANG": "ja"}):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"DIETDROP_LANG": "ja"}):
             source = Path(tmp) / "a.txt"
             source.write_text("hello", encoding="utf-8")
             result = build_analysis_pack(source, Path(tmp) / "outbox")

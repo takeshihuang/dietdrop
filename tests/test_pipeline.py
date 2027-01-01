@@ -2,7 +2,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from md_inbox_app.pipeline import ConversionPipeline, PipelineConfig, import_pack_to_obsidian, import_to_obsidian
+from dietdrop.pipeline import ConversionPipeline, PipelineConfig, import_pack_to_obsidian, import_to_obsidian
 
 
 class FakeConverter:

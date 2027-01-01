@@ -267,9 +267,9 @@ def mcp_config() -> dict[str, Any]:
     command = [sys.executable, "-B", script]
     shell = shlex.join(command)
     return {
-        "claude_code": f"claude mcp add --scope user markdown-inbox -- {shell}",
-        "codex": f"codex mcp add markdown-inbox -- {shell}",
-        "json": json.dumps({"mcpServers": {"markdown-inbox": {"command": command[0], "args": command[1:]}}}, ensure_ascii=False, indent=2),
+        "claude_code": f"claude mcp add --scope user dietdrop -- {shell}",
+        "codex": f"codex mcp add dietdrop -- {shell}",
+        "json": json.dumps({"mcpServers": {"dietdrop": {"command": command[0], "args": command[1:]}}}, ensure_ascii=False, indent=2),
         # 從「下載」資料夾直接打開時，macOS 會把 App 放到臨時路徑，重開就失效
         "stable_path": "/AppTranslocation/" not in script and not script.startswith("/Volumes/"),
     }

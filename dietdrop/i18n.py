@@ -1,4 +1,4 @@
-"""輸出語言設定。介面把語言放進環境變數 MARKDOWN_INBOX_LANG，這裡負責挑對應的文字。
+"""輸出語言設定。介面把語言放進環境變數 DIETDROP_LANG，這裡負責挑對應的文字。
 
 分析包裡的提示詞有繁體中文和英文兩套；其他語言用英文提示詞，再要求 AI 用該語言回答。
 """
@@ -33,7 +33,7 @@ OCR_LANGUAGES = {
 
 
 def current_lang() -> str:
-    lang = os.environ.get("MARKDOWN_INBOX_LANG", DEFAULT_LANG)
+    lang = os.environ.get("DIETDROP_LANG", DEFAULT_LANG)
     return lang if lang in LANGUAGE_NAMES else "en"
 
 

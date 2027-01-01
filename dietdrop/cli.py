@@ -170,7 +170,7 @@ def unique_archive_path(directory: Path, filename: str) -> Path:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="markdown-inbox")
+    parser = argparse.ArgumentParser(prog="dietdrop")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     pack_parser = subparsers.add_parser("build-latest-pack")
