@@ -422,3 +422,42 @@ summary {
   color: #6ee7a0;
   font-weight: 600;
 }
+
+[data-tip] {
+  position: relative;
+}
+
+[data-tip]:hover::after,
+[data-tip]:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 10;
+  width: max-content;
+  max-width: 260px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #24243a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+}
+
+.job [data-tip]::after {
+  left: auto;
+  right: 0;
+}
+
+.job {
+  flex-wrap: wrap;
+}
+
+.job-text {
+  flex: 1 1 200px;
+}

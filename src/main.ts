@@ -7,10 +7,6 @@ import "./styles.css";
 
 const AI_NAMES: Record<string, string> = { claude_code: "Claude Code", codex: "Codex", claude_desktop: "Claude Desktop", cursor: "Cursor", antigravity: "Antigravity" };
 
-// 各家連結能帶的字數上限；Claude Code 的官方上限是 5,000 字
-const PROMPT_LIMIT: Record<string, number> = { claude_code: 4900 };
-const DEFAULT_PROMPT_LIMIT = 12000;
-
 type Config = { watch: string; outbox: string; obsidian_inbox: string; lang: string; model: string; summarize: boolean };
 type Item = { input: string; kind: string; name: string };
 type Result = {
@@ -218,44 +214,49 @@ function finishRow(row: HTMLLIElement, result: Result) {
     worthwhile ? t("savedShort", { percent: Math.round((1 - result.entry_tokens / result.full_tokens) * 100) }) : "",
     `${format(result.full_tokens)} → ${format(result.entry_tokens)}`,
   );
-  const ask = button(t("askAi"), () => offerAi(result), "primary");
-  drawRow(row, result.title, status, "ok", ask, open);
+  const ask = withTip(t("tipAsk"), button(t("askAi"), () => offerAi(result), "primary"));
+  const copy = withTip(t("copyHint"), button(t("copy"), async () => {
+    await navigator.clipboard.writeText(copyText(result));
+    copy.textContent = t("copied");
+    window.setTimeout(() => (copy.textContent = t("copy")), 1500);
+  }));
+  drawRow(row, result.title, status, "ok", ask, copy, withTip(t("tipOpen"), open));
   if (queue.length === 0 && !notice.classList.contains("warn")) void offerAi(result);
 }
 
-/** 重點直接放進提示詞，AI 就算還沒載入 DietDrop 也答得出來；要看細節才用 MCP。 */
-function buildPrompt(result: Result, limit: number): string {
-  const name = result.pack_dir.split("/").pop() ?? result.title;
-  if (!result.handoff) return t("askPrompt", { name });
-  const head = `${t("askPrompt", { name })}\n${t("askRules", { name })}\n\n<dietdrop>\n`;
-  const tail = "\n</dietdrop>";
-  const text = result.handoff.replaceAll("</dietdrop>", "");
-  const room = limit - head.length - tail.length;
-  return head + (text.length > room ? `${text.slice(0, room - 2)}\n…` : text) + tail;
+/** 滑鼠移上去就顯示說明；鍵盤切到按鈕時也會出現。 */
+function withTip(text: string, target: HTMLButtonElement): HTMLButtonElement {
+  target.dataset.tip = text;
+  target.setAttribute("aria-description", text);
+  return target;
 }
 
-/** 轉好之後的下一步：列出已連接的 AI，按一下就打開它，提示詞一起帶過去。 */
-async function offerAi(result: Result) {
+const packName = (result: Result) => result.pack_dir.split("/").pop() ?? result.title;
+
+/** 給沒有連接的 AI：整理好的重點連同說明一起複製，讓使用者自己貼。 */
+function copyText(result: Result): string {
+  const text = result.handoff.replaceAll("</dietdrop>", "");
+  return `${t("copyIntro", { name: packName(result) })}\n\n<dietdrop>\n${text}\n</dietdrop>`;
+}
+
+/** 轉好之後的下一步：列出已連接的 AI，按一下就打開它，只帶檔名，內容由它透過 MCP 自己讀，最省 token。 */
+async function offerAi(result: Result, message = "") {
   const tools = await invoke<AiTools>("ai_tools").then((info) => info.tools.filter((tool) => tool.connected && tool.found), () => []);
-  const copy = button(t("copy"), async () => {
-    await navigator.clipboard.writeText(buildPrompt(result, DEFAULT_PROMPT_LIMIT));
-    copy.textContent = t("copied");
-  });
-  copy.title = t("copyHint");
   if (!tools.length) {
-    showNotice(t("askNone"), button(t("connect"), openConnect, "primary"), copy);
+    showNotice(t("askNone"), button(t("connect"), openConnect, "primary"));
     return;
   }
-  const choices = tools.map(({ id }) =>
-    button(AI_NAMES[id], async () => {
-      const prompt = buildPrompt(result, PROMPT_LIMIT[id] ?? DEFAULT_PROMPT_LIMIT);
+  const choices = tools.map(({ id, needs_restart }) =>
+    withTip(t("tipOpenAi", { name: AI_NAMES[id] }), button(AI_NAMES[id], async () => {
+      if (needs_restart) return void offerAi(result, t("needsRestart", { name: AI_NAMES[id] }));
+      const prompt = t("askPrompt", { name: packName(result) });
       await navigator.clipboard.writeText(prompt); // 萬一沒填進去，還能自己貼
       const { opened } = await invoke<{ opened: boolean }>("ask_ai", { target: id, prompt }).catch(() => ({ opened: false }));
       hint.textContent = t(opened ? "askOpened" : "askPaste", { name: AI_NAMES[id] });
-    }, "primary"),
+    }, "primary")),
   );
-  showNotice(t("askWhich", { name: result.title }), ...choices, copy);
-  const hint = el("p", { className: "hint", textContent: t("askHint") });
+  showNotice(t("askWhich", { name: result.title }), ...choices);
+  const hint = el("p", { className: "hint", textContent: message || t("askHint") });
   notice.append(hint);
 }
 

@@ -128,7 +128,7 @@ def overview(folder: Path) -> str:
 
 
 def handoff(folder: Path) -> str:
-    """直接放進對話框的內容：短的給全文，長的給摘要，沒有摘要就給開頭。
+    """「複製重點」的內容：短的給全文，長的給摘要，沒有摘要就給開頭。
 
     不含檔案路徑和「請去讀哪個檔」這類說明，免得還沒連上的 AI 照著路徑到處找檔案。
     """
@@ -223,7 +223,7 @@ def handle(message: Any, outbox: Path | None = None) -> dict[str, Any] | None:
         return _result(request_id, {
             "protocolVersion": asked if asked in SUPPORTED_VERSIONS else SUPPORTED_VERSIONS[0],
             "capabilities": {"tools": {}},
-            "serverInfo": {"name": "dietdrop", "title": "DietDrop", "version": "1.1.3"},
+            "serverInfo": {"name": "dietdrop", "title": "DietDrop", "version": "1.1.4"},
             "instructions": INSTRUCTIONS,
         })
     if method == "ping":

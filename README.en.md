@@ -72,19 +72,19 @@ If it can tell you what is inside, you are connected. From then on, one press ha
 
 **Not working?** First make sure you really quit and reopened the AI in step 3, which is the most common cause. The Connect AI screen tells you whether Claude Desktop still needs a restart.
 
-**Your AI is not in the list?** Web chats cannot connect. Press Ask AI on a finished item, then Copy overview, and paste it. For other apps that support MCP, find Another AI on the same screen, press Copy and paste it into that app's MCP settings.
+**Your AI is not in the list?** Web chats cannot connect. Press Copy content on a finished item and paste it. For other apps that support MCP, find Another AI on the same screen, press Copy and paste it into that app's MCP settings.
 
 ## How to use it
 
 1. Drag files or folders to the monster, click its mouth to choose files, or paste a link.
-2. When it is ready, DietDrop asks which AI should read it. Press the one you use. It opens with the prepared overview already in the message box.
+2. When it is ready, DietDrop asks which AI should read it. Press the one you use. It opens with a prompt naming the file already filled in.
 3. Press Return to send, and the AI reads it. If the message box is empty, press ⌘V first.
 
 To ask about an older item again, press Ask AI on its row. You can also just tell your AI: "Analyze the latest one in DietDrop."
 
 Your AI reads over [MCP](https://modelcontextprotocol.io). It can only read the output folder. It cannot change anything or reach your other files. When you press Connect, DietDrop adds only its own entry to that tool's settings. Config files it edits directly (Claude Desktop, Cursor, Antigravity) are backed up first.
 
-If your AI does not support MCP, press Ask AI on a finished item, then Copy overview, and paste it.
+If your AI does not support MCP, press Copy content on a finished item and paste it.
 
 ## What you can drop in
 
