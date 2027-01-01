@@ -18,7 +18,7 @@ type Result = {
   entry_tokens: number;
 };
 type Component = { id: string; installed: boolean; required: boolean; supported: boolean; size_gb: number; disk_ok: boolean };
-type ModelOption = { name: string; size_gb: number; fit: "good" | "tight" | "too_big"; disk_ok: boolean };
+type ModelOption = { name: string; size_gb: number; fit: "good" | "tight"; disk_ok: boolean };
 type Environment = {
   hardware: { chip: string; memory_gb: number; free_disk_gb: number };
   components: Component[];
@@ -26,6 +26,14 @@ type Environment = {
   installed_models: string[];
   ready: boolean;
 };
+type AiTools = {
+  tools: { id: string; found: boolean; connected: boolean }[];
+  claude_code: string;
+  codex: string;
+  json: string;
+  stable_path: boolean;
+};
+type Step = { name: string; command: string; args: Record<string, string> };
 type Progress = { message: string; percent: number | null };
 type Job = { item: Item; row: HTMLLIElement };
 
@@ -236,33 +244,62 @@ function dialog(title: string, ...children: (Node | string)[]): HTMLDialogElemen
 }
 
 async function openConnect() {
+  let info: AiTools;
   try {
-    const result = await invoke<{ claude_code: string; codex: string; json: string; stable_path: boolean }>("mcp_config");
-    const block = (name: string, hint: string, code: string) => {
-      const copy = button(t("copyCode"), async () => {
-        await navigator.clipboard.writeText(code);
-        copy.textContent = t("copied");
-      });
-      return el(
-        "section",
-        { className: "connect" },
-        el("div", { className: "row" }, el("div", {}, el("strong", { textContent: name }), el("span", { textContent: hint })), copy),
-        el("pre", { textContent: code }),
-      );
-    };
-    dialog(
-      t("connect"),
-      el("p", { textContent: t("connectBody") }),
-      ...(result.stable_path ? [] : [el("p", { className: "bad-text", textContent: t("moveApp") })]),
-      block("Claude Code", t("connectTerminal"), result.claude_code),
-      block("Codex", t("connectTerminal"), result.codex),
-      block("Claude Desktop, Cursor", t("connectJson"), result.json),
-      el("p", { textContent: t("connectOther") }),
-    );
+    info = await invoke<AiTools>("ai_tools");
   } catch (error) {
     if (String(error).includes("PYTHON_MISSING")) return openSetup();
-    showNotice(String(error));
+    return showNotice(String(error));
   }
+  const names: Record<string, string> = { claude_code: "Claude Code", codex: "Codex", claude_desktop: "Claude Desktop", cursor: "Cursor" };
+  const rows = info.tools
+    .filter((tool) => tool.found)
+    .map((tool) => {
+      const note = el("span", { textContent: tool.connected ? t("connected") : "" });
+      const act = button(t(tool.connected ? "reconnect" : "connectNow"), async () => {
+        act.disabled = true;
+        note.textContent = t("working");
+        try {
+          await invoke("connect_ai", { target: tool.id });
+          note.textContent = t("connectDone", { name: names[tool.id] });
+          act.textContent = t("connected");
+        } catch (error) {
+          note.textContent = String(error).includes("MOVE_APP_FIRST") ? t("moveApp") : String(error);
+          act.disabled = false;
+        }
+      }, tool.connected ? "ghost" : "primary");
+      act.disabled = !info.stable_path;
+      return el("div", { className: "option" }, el("div", {}, el("strong", { textContent: names[tool.id] }), note), act);
+    });
+
+  const block = (name: string, hint: string, code: string) => {
+    const copy = button(t("copyCode"), async () => {
+      await navigator.clipboard.writeText(code);
+      copy.textContent = t("copied");
+    });
+    return el(
+      "section",
+      { className: "connect" },
+      el("div", { className: "row" }, el("div", {}, el("strong", { textContent: name }), el("span", { textContent: hint })), copy),
+      el("pre", { textContent: code }),
+    );
+  };
+  const manual = el(
+    "details",
+    { open: rows.length === 0 },
+    el("summary", { textContent: t("connectManual") }),
+    block("Claude Code", t("connectTerminal"), info.claude_code),
+    block("Codex", t("connectTerminal"), info.codex),
+    block("Claude Desktop, Cursor", t("connectJson"), info.json),
+  );
+  dialog(
+    t("connect"),
+    el("p", { textContent: t("connectBody") }),
+    ...(info.stable_path ? [] : [el("p", { className: "bad-text", textContent: t("moveApp") })]),
+    ...rows,
+    el("p", { className: "hint", textContent: t("connectOther") }),
+    manual,
+  );
 }
 
 function openSettings() {
@@ -321,112 +358,152 @@ function openSettings() {
   );
 }
 
+const component = (id: string): Step => ({ name: t(`comp_${id}` as Key), command: "install_component", args: { component: id } });
+const modelStep = (name: string): Step => ({ name, command: "install_model", args: { model: name } });
+
+/** 推薦安裝：缺什麼補什麼，放不下或這台不支援的就跳過，硬碟至少留 3 GB。 */
+function recommendedSteps(env: Environment): Step[] {
+  let space = env.hardware.free_disk_gb - 3;
+  const fits = (size: number) => size <= space && ((space -= size), true);
+  const missing = (id: string) => env.components.find((item) => item.id === id && !item.installed && item.supported);
+  const steps: Step[] = [];
+  for (const id of ["base", "ocr", "speech"]) {
+    const item = missing(id);
+    if (item && fits(item.size_gb)) steps.push(component(id));
+  }
+  // Ollama 沒有模型就沒用處，所以兩個一起裝或一起跳過
+  const model = env.models.options.find((option) => option.name === env.models.recommended);
+  if (model && env.installed_models.length === 0) {
+    const ollama = missing("ollama");
+    if (fits(model.size_gb + (ollama?.size_gb ?? 0))) steps.push(...(ollama ? [component("ollama")] : []), modelStep(model.name));
+  }
+  return steps;
+}
+
 async function openSetup() {
   await refreshEnvironment();
   const env = environment;
-  // 連 Python 都沒有時還問不到硬體資料：先裝基本工具，裝完會自動帶出其他選項
-  const components: Component[] = env?.components ?? [
-    { id: "base", installed: false, required: true, supported: true, size_gb: 0.7, disk_ok: true },
-  ];
+  const steps = env ? recommendedSteps(env) : [component("base")];
+  const status = el("p", { className: "hint setup-status" });
+  status.setAttribute("role", "status");
+  const bar = el("progress", { max: 100, hidden: true });
+
+  const install = async (list: Step[], everything: boolean) => {
+    installing = true;
+    box.querySelectorAll<HTMLInputElement | HTMLButtonElement>("input, button").forEach((control) => (control.disabled = true));
+    bar.hidden = false;
+    const failed = await runSteps(list, status, bar);
+    // 裝完第一輪再看一次還缺什麼：全新的電腦要先有基本工具，才問得到還能裝什麼
+    if (everything && !failed.length) {
+      await refreshEnvironment();
+      if (environment) failed.push(...(await runSteps(recommendedSteps(environment), status, bar)));
+    }
+    installing = false;
+    await refreshEnvironment();
+    if (!failed.length && environment?.ready) {
+      box.close();
+      showNotice(t("installDone"), button(t("connect"), openConnect, "primary"));
+      return;
+    }
+    await openSetup();
+    document.querySelector(".setup-status")!.textContent = t("installFailed", { error: failed.join("\n") });
+  };
+
+  const quick = el("div", { className: "quick" });
+  if (steps.length) {
+    quick.append(
+      el("p", { textContent: env ? t("quickList", { list: steps.map((step) => step.name).join(", ") }) : t("quickFirst") }),
+      button(t("quickInstall"), () => install(steps, true), "primary big"),
+    );
+    if (!env?.ready) quick.append(button(t("basicOnly"), () => install([component("base")], false), "text"));
+  } else {
+    quick.append(el("p", { textContent: t("allInstalled") }));
+  }
+
+  const box = dialog(
+    env?.ready ? t("tools") : t("setupTitle"),
+    ...(env ? [el("p", { className: "hint", textContent: t("hardware", { chip: env.hardware.chip, memory: env.hardware.memory_gb, disk: env.hardware.free_disk_gb }) })] : []),
+    quick,
+    status,
+    bar,
+    ...(env ? [el("details", {}, el("summary", { textContent: t("chooseMyself") }), ...choices(env, (list) => install(list, false)))] : []),
+  );
+}
+
+/** 一步失敗不影響其他步驟；回傳失敗的項目和原因。 */
+async function runSteps(steps: Step[], status: HTMLElement, bar: HTMLProgressElement): Promise<string[]> {
+  const failed: string[] = [];
+  for (const [index, step] of steps.entries()) {
+    const label = `${index + 1}/${steps.length}　${t("installing", { name: step.name })}`;
+    status.textContent = label;
+    bar.removeAttribute("value"); // 沒有百分比時顯示「進行中」的樣子
+    onProgress = ({ message, percent }) => {
+      status.textContent = percent === null ? `${label}\n${message}` : `${label} ${Math.round(percent)}%`;
+      if (percent === null) bar.removeAttribute("value");
+      else bar.value = percent;
+    };
+    try {
+      await invoke(step.command, step.args);
+      if (step.command === "install_model") await updateConfig({ model: step.args.model });
+    } catch (error) {
+      failed.push(`${step.name}：${String(error)}`);
+      if (step.args.component === "base") break; // 沒有基本工具，後面都裝不了
+    }
+    onProgress = null;
+  }
+  onProgress = null;
+  return failed;
+}
+
+/** 「自己選」裡的清單。 */
+function choices(env: Environment, install: (steps: Step[]) => unknown): HTMLElement[] {
   const picks = new Map<string, HTMLInputElement>();
-  const rows = components.map((component) => {
-    const usable = component.supported && component.disk_ok;
+  const rows: HTMLElement[] = env.components.map((item) => {
+    const usable = item.supported && item.disk_ok;
     const box = el("input", { type: "checkbox" });
-    box.checked = component.installed || (usable && (component.required || component.id === "ocr"));
-    box.disabled = component.installed || component.required || !usable;
-    if (!component.installed) picks.set(component.id, box);
-    const state = component.installed
-      ? t("installed")
-      : !component.supported
-        ? t("notSupported")
-        : !component.disk_ok
-          ? t("noDisk")
-          : `${component.size_gb} GB`;
+    box.checked = item.installed || (usable && item.required);
+    box.disabled = item.installed || item.required || !usable;
+    if (!item.installed) picks.set(item.id, box);
+    const state = item.installed ? t("installed") : !item.supported ? t("notSupported") : !item.disk_ok ? t("noDisk") : `${item.size_gb} GB`;
     return el(
       "label",
       { className: "option" },
       box,
-      el("div", {}, el("strong", { textContent: t(`comp_${component.id}` as Key) }), el("span", { textContent: t(`comp_${component.id}_desc` as Key) })),
+      el("div", {}, el("strong", { textContent: t(`comp_${item.id}` as Key) }), el("span", { textContent: t(`comp_${item.id}_desc` as Key) })),
       el("em", { textContent: state }),
     );
   });
 
-  const modelName = { value: "" };
-  const modelRows: HTMLElement[] = [];
-  if (env) {
-    modelRows.push(el("h3", { textContent: t("model") }));
-    const hasModel = env.installed_models.length > 0;
-    for (const option of env.models.options) {
-      const installed = env.installed_models.includes(option.name);
-      const recommended = option.name === env.models.recommended;
-      const radio = el("input", { type: "radio", name: "model" });
-      radio.disabled = installed || option.fit === "too_big" || !option.disk_ok;
-      radio.onchange = () => {
-        modelName.value = option.name;
-        const ollama = picks.get("ollama");
-        if (ollama && !ollama.disabled) ollama.checked = true; // 模型要靠 Ollama 才能跑
-      };
-      const notes = [installed ? t("installed") : "", recommended && !hasModel ? t("recommended") : "", t(`fit_${option.fit}` as Key)];
-      if (!installed && !option.disk_ok && option.fit !== "too_big") notes.push(t("noDisk"));
-      modelRows.push(
-        el(
-          "label",
-          { className: `option${recommended ? " recommended" : ""}` },
-          radio,
-          el("div", {}, el("strong", { textContent: option.name }), el("span", { textContent: notes.filter(Boolean).join(" · ") })),
-          el("em", { textContent: `${option.size_gb} GB` }),
-        ),
-      );
-    }
+  let model = "";
+  rows.push(el("h3", { textContent: t("model") }), el("p", { className: "hint", textContent: t(env.models.options.length ? "modelNote" : "modelNone") }));
+  for (const option of env.models.options) {
+    const installed = env.installed_models.includes(option.name);
+    const recommended = option.name === env.models.recommended;
+    const radio = el("input", { type: "radio", name: "model" });
+    radio.disabled = installed || !option.disk_ok;
+    radio.onchange = () => {
+      model = option.name;
+      const ollama = picks.get("ollama");
+      if (ollama && !ollama.disabled) ollama.checked = true; // 模型要靠 Ollama 才能跑
+    };
+    const notes = [installed ? t("installed") : "", recommended ? t("recommended") : "", t(`fit_${option.fit}` as Key)];
+    if (!installed && !option.disk_ok) notes.push(t("noDisk"));
+    rows.push(
+      el(
+        "label",
+        { className: `option${recommended ? " recommended" : ""}` },
+        radio,
+        el("div", {}, el("strong", { textContent: option.name }), el("span", { textContent: notes.filter(Boolean).join(" · ") })),
+        el("em", { textContent: `${option.size_gb} GB` }),
+      ),
+    );
   }
-
-  const status = el("p", { className: "hint" });
-  status.setAttribute("role", "status");
-  const start = button(
-    t("install"),
-    async () => {
-      const wanted = [...picks].filter(([, box]) => box.checked).map(([id]) => id);
-      if (wanted.length === 0 && !modelName.value) return box.close();
-      installing = true;
-      box.querySelectorAll<HTMLInputElement | HTMLButtonElement>("input, button").forEach((control) => (control.disabled = true));
-      try {
-        for (const id of wanted) await installStep(status, t(`comp_${id}` as Key), "install_component", { component: id });
-        if (modelName.value) {
-          await installStep(status, modelName.value, "install_model", { model: modelName.value });
-          await updateConfig({ model: modelName.value });
-        }
-        installing = false;
-        await openSetup();
-        showNotice(t("installDone"));
-      } catch (error) {
-        installing = false;
-        await openSetup();
-        document.querySelector(".setup-status")!.textContent = t("installFailed", { error: String(error) });
-      }
-    },
-    "primary",
-  );
-  status.classList.add("setup-status");
-  const box = dialog(
-    env?.ready ? t("tools") : t("setupTitle"),
-    el("p", { textContent: t("setupBody") }),
-    ...(env ? [el("p", { className: "hint", textContent: t("hardware", { chip: env.hardware.chip, memory: env.hardware.memory_gb, disk: env.hardware.free_disk_gb }) })] : []),
-    ...rows,
-    ...modelRows,
-    status,
-    el("div", { className: "actions" }, start, button(t("later"), () => box.close())),
-  );
-}
-
-async function installStep(status: HTMLElement, name: string, command: string, args: Record<string, string>) {
-  const label = t("installing", { name });
-  status.textContent = label;
-  onProgress = ({ percent }) => (status.textContent = percent === null ? label : `${label} ${Math.round(percent)}%`);
-  try {
-    await invoke(command, args);
-  } finally {
-    onProgress = null;
-  }
+  const start = button(t("install"), () => {
+    const wanted = [...picks].filter(([, box]) => box.checked).map(([id]) => component(id));
+    if (model) wanted.push(modelStep(model));
+    if (wanted.length) return install(wanted);
+  });
+  return [...rows, start];
 }
 
 async function refreshEnvironment() {

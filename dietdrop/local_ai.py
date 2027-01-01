@@ -5,7 +5,7 @@ import shutil
 import subprocess
 from typing import Any, Callable
 
-from .summarizer import OllamaSummarizer, choose_preferred_model, is_local_model
+from .summarizer import OllamaSummarizer, choose_preferred_model, is_usable_model
 
 
 Runner = Callable[..., subprocess.CompletedProcess]
@@ -97,6 +97,6 @@ def _parse_ollama_list(output: str) -> list[str]:
     models: list[str] = []
     for line in lines[1:]:
         parts = line.split()
-        if parts and is_local_model(parts[0]):
+        if parts and is_usable_model(parts[0]):
             models.append(parts[0])
     return models

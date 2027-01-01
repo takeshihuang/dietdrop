@@ -9,10 +9,9 @@ class SummarizerTests(unittest.TestCase):
 
         self.assertEqual(choose_preferred_model(models), "qwen3.5:4b")
 
-    def test_choose_preferred_model_falls_back_to_smallest_size_hint(self):
-        models = ["some-model:7b", "tiny-model:1.5b", "mid-model:3b"]
-
-        self.assertEqual(choose_preferred_model(models), "tiny-model:1.5b")
+    def test_models_too_small_for_useful_summaries_are_ignored(self):
+        self.assertEqual(choose_preferred_model(["gemma3:1b", "tiny-model:1.5b", "mid-model:3b"]), "")
+        self.assertEqual(choose_preferred_model(["gemma3:1b", "gemma3:4b"]), "gemma3:4b")
 
 
 if __name__ == "__main__":

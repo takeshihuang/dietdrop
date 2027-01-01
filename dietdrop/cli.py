@@ -6,11 +6,12 @@ from pathlib import Path
 from typing import Any
 
 from .analysis_pack import build_analysis_pack
+from .connect import ai_tools, connect_ai
 from .inputs import expand_inputs, process_input
 from .local_ai import RECOMMENDED_MODEL, inspect_local_ai, test_summary
 from .paths import SYSTEM_FILE_NAMES, is_user_source_file
 from .pipeline import ConversionPipeline, PipelineConfig, import_pack_to_obsidian, import_to_obsidian
-from .setup_env import environment_status, install_component, install_model, mcp_config
+from .setup_env import environment_status, install_component, install_model
 from .summarizer import OllamaSummarizer
 from .summary_refresh import refresh_summary, status_label
 from .tools import prepare_path
@@ -215,7 +216,9 @@ def main() -> None:
     process_parser.add_argument("input")
 
     subparsers.add_parser("environment")
-    subparsers.add_parser("mcp-config")
+    subparsers.add_parser("ai-tools")
+    connect_parser = subparsers.add_parser("connect-ai")
+    connect_parser.add_argument("target")
     component_parser = subparsers.add_parser("install-component")
     component_parser.add_argument("component")
 
@@ -255,8 +258,10 @@ def main() -> None:
             result = process_input(args.input, Path(args.outbox), summarizer)
         elif args.command == "environment":
             result = environment_status()
-        elif args.command == "mcp-config":
-            result = mcp_config()
+        elif args.command == "ai-tools":
+            result = ai_tools()
+        elif args.command == "connect-ai":
+            result = connect_ai(args.target)
         elif args.command == "install-component":
             result = install_component(args.component)
         elif args.command == "install-model":

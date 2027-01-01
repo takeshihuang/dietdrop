@@ -358,6 +358,40 @@ pre {
   font: 12px/1.5 "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
+.quick {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 12px 0 4px;
+  text-align: center;
+}
+
+.big {
+  height: 54px;
+  padding: 0 34px;
+  border-radius: 27px;
+  font-size: 18px;
+}
+
+.setup-status {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+progress {
+  width: 100%;
+  accent-color: var(--blue);
+}
+
+details > :not(summary) {
+  margin-top: 10px;
+}
+
+summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

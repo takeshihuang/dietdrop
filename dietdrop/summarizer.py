@@ -10,7 +10,7 @@ from .i18n import language_name, t
 from .tools import progress
 
 
-SMALL_MODEL_HINTS = ("1b", "1.5b", "2b", "3b", "4b")
+MIN_MODEL_SIZE = 4.0  # 更小的模型常漏重點或編內容，不拿來做摘要
 LARGE_MODEL_SIZE = 7.0
 MAX_SUMMARY_CHUNKS = 12  # 每段約 15 秒，12 段約 3 分鐘；超過的段落會註明沒摘要
 
@@ -20,19 +20,22 @@ def is_local_model(name: str) -> bool:
     return "cloud" not in name.lower().partition(":")[2]
 
 
+def is_usable_model(name: str) -> bool:
+    return is_local_model(name) and _model_size_score(name) >= MIN_MODEL_SIZE
+
+
 def choose_preferred_model(models: list[str]) -> str:
     # 優先選 gemma(政治中立、繁中佳、無 thinking),避開 qwen
-    models = [model for model in models if is_local_model(model)]
+    models = sorted(filter(is_usable_model, models), key=_model_size_score)
     small = [model for model in models if _model_size_score(model) < LARGE_MODEL_SIZE]
     for pool in (small, models):
         for model in pool:
             if "gemma" in model.lower():
                 return model
-    for hint in SMALL_MODEL_HINTS:
-        for model in small:
-            if hint in model.lower() and "qwen" not in model.lower():
-                return model
-    return min(models, key=_model_size_score) if models else ""
+    for model in small:
+        if "qwen" not in model.lower():
+            return model
+    return models[0] if models else ""
 
 
 def _model_size_score(model: str) -> float:

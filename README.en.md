@@ -18,23 +18,37 @@ You need macOS 13 or later on a Mac with Apple silicon (M1 or newer).
 
 1. Open the `.dmg` and drag DietDrop to Applications.
 2. The first time you open it, macOS says it cannot verify the developer, because the app has no paid Apple developer signature. Press Done, go to System Settings → Privacy & Security, scroll down and press Open Anyway.
-3. A setup assistant appears. Press Install once for the basics, then pick any extras. You never need Terminal.
+3. Press Set everything up. It checks your memory and disk space and installs only what your Mac can run. You never need Terminal, and nothing has to be installed first.
+4. Press Connect AI, then Connect, to link Claude Code, Codex, Claude Desktop or Cursor.
 
-The assistant checks your chip, memory and disk space, and marks which local models run well on your Mac.
+To pick items yourself, open Choose myself:
 
 | Item | What it is for | Approximate size |
 |---|---|---|
 | Basics (required) | Documents, web pages, videos with subtitles | 0.7 GB |
 | Text recognition | Scanned PDFs, text in images | 0.1 GB |
 | Speech to text | Recordings, videos without subtitles | 2.6 GB |
-| Ollama and a local model | Section summaries made on your Mac | 0.8 GB, plus a model from 0.8 GB |
+| Ollama and a local model | Section summaries made on your Mac | 0.8 GB, plus a model from 3.4 GB |
+
+### How good does my Mac need to be?
+
+**Converting to Markdown does not need a local model.** It works on every supported Mac. A local model only writes section summaries in advance. Without one, your AI starts from the outline and an opening excerpt.
+
+| Memory | Local model |
+|---|---|
+| 8 GB | `gemma3:4b` runs but slows your Mac; skipping it is fine |
+| 16 GB | `gemma3:4b` runs well |
+| 24 GB or more | `gemma3:12b` runs well |
+| 48 GB or more | `gemma3:27b` runs well |
+
+These are estimates from model size and memory. Models smaller than 4b are not offered because their summaries are not good enough. Only Ollama is supported for now.
 
 ## How to use it
 
 1. Drag files or folders to the monster, click its mouth to choose files, or paste a link.
 2. Tell your AI: "Analyze the latest one in DietDrop."
 
-Step 2 needs a one-time connection. Press Connect AI at the top right, then paste the command for Claude Code or Codex, or add the settings to Claude Desktop or Cursor. This uses [MCP](https://modelcontextprotocol.io). The AI can only read the output folder. It cannot change anything or reach your other files.
+Your AI reads over [MCP](https://modelcontextprotocol.io). It can only read the output folder. It cannot change anything or reach your other files. When you press Connect, DietDrop adds only its own entry to that tool's settings. Config files it edits directly (Claude Desktop, Cursor) are backed up first.
 
 If your AI does not support MCP, press Copy overview on a finished item and paste it.
 
@@ -48,6 +62,8 @@ If your AI does not support MCP, press Copy overview on a finished item and past
 | Video and audio files | Transcribed on your Mac, with timestamps |
 | Web pages | The text is fetched |
 | Folders | Each file is processed, up to 200 |
+
+What it cannot convert: files with a password or copy protection, content behind a sign-in, images without text, and videos without speech. Handwriting and blurry scans may be misread.
 
 ## Good to know
 

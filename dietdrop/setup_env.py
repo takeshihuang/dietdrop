@@ -8,6 +8,8 @@ import importlib.util
 import json
 import os
 import platform
+import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -36,9 +38,9 @@ PIP_COMPONENTS = {
 }
 COMPONENT_SIZE_GB = {"base": 0.7, "ocr": 0.1, "speech": 2.6, "ollama": 0.8}
 
-# 大小取自 ollama.com/library/gemma3/tags（2026-12）
+# 大小取自 ollama.com/library/gemma3/tags（2026-12）。
+# 4b 是實測過摘要堪用的最小款；更小的不列，免得使用者裝了才發現摘要不能看
 MODELS = (
-    {"name": "gemma3:1b", "size_gb": 0.8},
     {"name": "gemma3:4b", "size_gb": 3.4},
     {"name": "gemma3:12b", "size_gb": 8.2},
     {"name": "gemma3:27b", "size_gb": 17.0},
@@ -57,13 +59,12 @@ def rate_model(size_gb: float, memory_gb: float) -> str:
 
 
 def recommend_models(memory_gb: float, free_disk_gb: float) -> dict[str, Any]:
+    """只回傳這台跑得動的模型；一個都沒有時 options 是空的，介面會說明不裝也能轉檔。"""
     options = []
     for model in MODELS:
-        options.append({
-            **model,
-            "fit": rate_model(model["size_gb"], memory_gb),
-            "disk_ok": free_disk_gb >= model["size_gb"] + DISK_RESERVE_GB,
-        })
+        fit = rate_model(model["size_gb"], memory_gb)
+        if fit != "too_big":
+            options.append({**model, "fit": fit, "disk_ok": free_disk_gb >= model["size_gb"] + DISK_RESERVE_GB})
     good = [option["name"] for option in options if option["fit"] == "good"]
     return {"recommended": good[-1] if good else "", "options": options}
 
@@ -240,16 +241,20 @@ def read_pull_stream(lines, model: str) -> None:
 
 
 def _download(url: str, target: Path, label: str) -> None:
-    with urllib.request.urlopen(url, timeout=60) as response, target.open("wb") as file:
-        total = int(response.headers.get("Content-Length") or 0)
-        done, last = 0, -1
-        while block := response.read(1 << 20):
-            file.write(block)
-            done += len(block)
-            percent = int(done / total * 100) if total else None
-            if percent != last:
-                last = percent
-                progress(label, percent)
+    """用系統內建的 curl：python.org 版的 Python 常缺憑證，HTTPS 會失敗。"""
+    process = subprocess.Popen(
+        ["/usr/bin/curl", "-fL", "--proto", "=https", "--retry", "3", "--progress-bar", "-o", str(target), url],
+        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+    )
+    text, last = "", -1
+    while block := process.stderr.read1(4096):  # 進度列用 \r 更新，不能一行一行讀
+        text = (text + block.decode("utf-8", "replace"))[-400:]
+        found = re.findall(r"(\d+)\.\d%", text)
+        if found and int(found[-1]) != last:
+            last = int(found[-1])
+            progress(label, last)
+    if process.wait() != 0:
+        raise RuntimeError(t("下載失敗，請檢查網路後再試。", "The download failed. Check your connection and try again."))
 
 
 def _has_module(name: str) -> bool:
@@ -259,17 +264,18 @@ def _has_module(name: str) -> bool:
         return False
 
 
-def mcp_config() -> dict[str, Any]:
-    """給 AI 工具的連線設定。路徑含空白，所以用清單傳，由介面或 shell 各自處理引號。"""
-    import shlex
+def mcp_command() -> list[str]:
+    return [sys.executable, "-B", str(Path(__file__).resolve().parent / "mcp_server.py")]
 
-    script = str(Path(__file__).resolve().parent / "mcp_server.py")
-    command = [sys.executable, "-B", script]
+
+def mcp_config() -> dict[str, Any]:
+    """手動連線用的設定。路徑含空白，所以交給 shlex 加引號。"""
+    command = mcp_command()
     shell = shlex.join(command)
     return {
         "claude_code": f"claude mcp add --scope user dietdrop -- {shell}",
         "codex": f"codex mcp add dietdrop -- {shell}",
         "json": json.dumps({"mcpServers": {"dietdrop": {"command": command[0], "args": command[1:]}}}, ensure_ascii=False, indent=2),
         # 從「下載」資料夾直接打開時，macOS 會把 App 放到臨時路徑，重開就失效
-        "stable_path": "/AppTranslocation/" not in script and not script.startswith("/Volumes/"),
+        "stable_path": "/AppTranslocation/" not in command[-1] and not command[-1].startswith("/Volumes/"),
     }

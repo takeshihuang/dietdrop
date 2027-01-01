@@ -1,0 +1,105 @@
+"""把 DietDrop 接到使用者電腦上的 AI 工具，讓他不用碰終端機或設定檔。
+
+只在使用者按下「連接」時才動手，而且只加自己這一筆；改設定檔前先備份。
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+from pathlib import Path
+from typing import Any
+
+from .i18n import t
+from .paths import atomic_write_text
+from .setup_env import mcp_config, mcp_command
+
+
+SERVER_NAME = "dietdrop"
+
+
+def _cli(name: str) -> str | None:
+    """從 Finder 啟動時 PATH 很短，所以連常見安裝位置一起找。"""
+    home = Path.home()
+    folders = (home / ".local/bin", home / ".claude/local", home / ".npm-global/bin", home / ".bun/bin", home / ".volta/bin")
+    return shutil.which(name, path=os.pathsep.join([os.environ.get("PATH", ""), *map(str, folders)]))
+
+
+def _json_targets() -> dict[str, tuple[Path, bool]]:
+    """設定檔位置，以及這個工具有沒有裝。"""
+    desktop = Path.home() / "Library/Application Support/Claude"
+    cursor = Path.home() / ".cursor"
+    return {
+        "claude_desktop": (desktop / "claude_desktop_config.json", desktop.is_dir()),
+        "cursor": (cursor / "mcp.json", cursor.is_dir() and any(Path(p, "Cursor.app").exists() for p in ("/Applications", Path.home() / "Applications"))),
+    }
+
+
+def ai_tools() -> dict[str, Any]:
+    home = Path.home()
+    tools = [
+        {"id": "claude_code", "found": bool(_cli("claude")), "connected": _in_json(home / ".claude.json")},
+        {"id": "codex", "found": bool(_cli("codex")), "connected": _in_codex(home)},
+    ]
+    for name, (config, found) in _json_targets().items():
+        tools.append({"id": name, "found": found, "connected": _in_json(config)})
+    return {"tools": tools, **mcp_config()}
+
+
+def connect_ai(target: str) -> dict[str, Any]:
+    if not mcp_config()["stable_path"]:
+        raise RuntimeError("MOVE_APP_FIRST")
+    if target in ("claude_code", "codex"):
+        _connect_cli("claude" if target == "claude_code" else "codex")
+    elif target in _json_targets():
+        _connect_json(_json_targets()[target][0])
+    else:
+        raise ValueError(f"Unknown AI tool: {target}")
+    return {"id": target, "connected": True}
+
+
+def _connect_cli(name: str) -> None:
+    program = _cli(name)
+    if program is None:
+        raise RuntimeError(t(f"找不到 {name}", f"{name} was not found"))
+    scope = ["--scope", "user"] if name == "claude" else []
+    # node 寫的工具要在 PATH 找得到 node
+    env = {**os.environ, "PATH": os.pathsep.join([str(Path(program).parent), os.environ.get("PATH", "")])}
+    # 先移除舊的再加：App 換位置後重按一次就能修好；本來就沒有時會失敗，不用理會
+    subprocess.run([program, "mcp", "remove", *scope, SERVER_NAME], capture_output=True, check=False, env=env, cwd=Path.home())
+    result = subprocess.run(
+        [program, "mcp", "add", *scope, SERVER_NAME, "--", *mcp_command()],
+        text=True, capture_output=True, check=False, env=env, cwd=Path.home(),
+    )
+    if result.returncode != 0:
+        raise RuntimeError((result.stderr or result.stdout).strip()[-400:])
+
+
+def _connect_json(path: Path) -> None:
+    config: Any = {}
+    if path.exists() and path.read_text(encoding="utf-8").strip():
+        try:
+            config = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError as exc:
+            raise RuntimeError(t(f"設定檔格式有誤，沒有更動：{path}", f"The config file is not valid JSON and was left alone: {path}")) from exc
+        if not isinstance(config, dict) or not isinstance(config.get("mcpServers", {}), dict):
+            raise RuntimeError(t(f"看不懂這個設定檔，沒有更動：{path}", f"The config file has an unexpected shape and was left alone: {path}"))
+        shutil.copy2(path, path.with_name(f"{path.name}.dietdrop-backup"))
+    command = mcp_command()
+    config.setdefault("mcpServers", {})[SERVER_NAME] = {"command": command[0], "args": command[1:]}
+    atomic_write_text(path, json.dumps(config, ensure_ascii=False, indent=2) + "\n")
+
+
+def _in_json(path: Path) -> bool:
+    try:
+        return SERVER_NAME in json.loads(path.read_text(encoding="utf-8")).get("mcpServers", {})
+    except (OSError, ValueError, AttributeError, TypeError):
+        return False
+
+
+def _in_codex(home: Path) -> bool:
+    try:
+        return f"[mcp_servers.{SERVER_NAME}]" in (home / ".codex/config.toml").read_text(encoding="utf-8")
+    except OSError:
+        return False

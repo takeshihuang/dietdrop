@@ -96,15 +96,22 @@ class SummaryTests(unittest.TestCase):
 
 
 class SetupTests(unittest.TestCase):
-    def test_model_recommendation_by_memory(self):
-        expected = {8: "gemma3:1b", 16: "gemma3:4b", 24: "gemma3:12b", 48: "gemma3:27b"}
-        for memory, model in expected.items():
-            self.assertEqual(recommend_models(memory, 500)["recommended"], model, memory)
+    def test_only_models_this_computer_can_run_are_listed(self):
+        expected = {
+            4: ("", []),
+            8: ("", ["gemma3:4b"]),
+            16: ("gemma3:4b", ["gemma3:4b", "gemma3:12b"]),
+            24: ("gemma3:12b", ["gemma3:4b", "gemma3:12b"]),
+            48: ("gemma3:27b", ["gemma3:4b", "gemma3:12b", "gemma3:27b"]),
+        }
+        for memory, (recommended, names) in expected.items():
+            result = recommend_models(memory, 500)
+            self.assertEqual(result["recommended"], recommended, memory)
+            self.assertEqual([option["name"] for option in result["options"]], names, memory)
 
     def test_low_disk_is_flagged(self):
-        options = {o["name"]: o for o in recommend_models(16, 6)["options"]}
-        self.assertTrue(options["gemma3:1b"]["disk_ok"])
-        self.assertFalse(options["gemma3:4b"]["disk_ok"])
+        self.assertFalse(recommend_models(16, 6)["options"][0]["disk_ok"])
+        self.assertTrue(recommend_models(16, 9)["options"][0]["disk_ok"])
 
     def test_pull_errors_and_interruptions_raise(self):
         with self.assertRaises(RuntimeError):

@@ -237,6 +237,10 @@ fn install_component(app: tauri::AppHandle, component: String) -> Result<Value, 
         if !success {
             return Err(error_message(&stdout, &stderr));
         }
+        // 新環境是空的：從這裡開始 App 只用它，所以基本工具要一起裝
+        if component != "base" {
+            run_python_cli(&app, &["install-component", "base"])?;
+        }
     }
     run_python_cli(&app, &["install-component", &component])
 }
@@ -247,8 +251,13 @@ fn install_model(app: tauri::AppHandle, model: String) -> Result<Value, String> 
 }
 
 #[tauri::command(async)]
-fn mcp_config(app: tauri::AppHandle) -> Result<Value, String> {
-    run_python_cli(&app, &["mcp-config"])
+fn ai_tools(app: tauri::AppHandle) -> Result<Value, String> {
+    run_python_cli(&app, &["ai-tools"])
+}
+
+#[tauri::command(async)]
+fn connect_ai(app: tauri::AppHandle, target: String) -> Result<Value, String> {
+    run_python_cli(&app, &["connect-ai", &target])
 }
 
 #[tauri::command(async)]
@@ -366,7 +375,8 @@ fn main() {
             environment_status,
             install_component,
             install_model,
-            mcp_config,
+            ai_tools,
+            connect_ai,
             import_all_to_obsidian,
             clean_outbox,
             load_config,
