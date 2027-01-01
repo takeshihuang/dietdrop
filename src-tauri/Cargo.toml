@@ -1,0 +1,23 @@
+[package]
+name = "markdown-inbox"
+version = "1.1.0"
+description = "Turn documents, videos and web pages into Markdown that AI can read cheaply"
+license = "MIT"
+authors = ["TakeshiHuang"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2.5.1", features = [] }
+
+[dependencies]
+tauri = { version = "2.11.2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+
+# 新版 macOS 拒絕載入去除符號後的巨集檔（mis-aligned LINKEDIT），編譯工具保留符號；App 本身不受影響
+[profile.release.build-override]
+strip = "none"
+
+[profile.release]
+strip = "none"

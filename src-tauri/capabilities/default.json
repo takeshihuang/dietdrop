@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "拖放檔案和接收進度需要的最小權限",
+  "windows": ["main"],
+  "permissions": ["core:event:default"]
+}
