@@ -6,7 +6,7 @@
 
 影片、錄音、文件、網頁都丟進同一個窗口，DietDrop 先在你的電腦上整理成 Markdown。接著跟 Claude 或 Codex 說一聲，AI 會自己來讀重點，需要細節才翻那一段，不用複製貼上，也不用一次吞下全文。
 
-（diet 是幫 token 減肥，跟飲食無關。）
+裡面住著一隻 **Markdown Creature**：吃進去很胖，吐出來很瘦。（減肥的是 token，跟飲食無關。）
 
 ![DietDrop 吃下檔案、嚼一嚼、吐出精簡版的動畫](docs/images/demo.gif)
 

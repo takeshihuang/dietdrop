@@ -6,7 +6,7 @@ English · **[繁體中文](README.md)**
 
 Videos, recordings, documents and web pages all go into one window, and DietDrop turns them into Markdown on your own Mac. Then tell Claude or Codex to take a look. Your AI reads the key points by itself and opens a section only when it needs the detail. No copy and paste, and no swallowing the full text.
 
-(The diet is for your tokens. This is not a food app.)
+Inside lives the **Markdown Creature**. Bulky files go in, slim Markdown comes out. (The diet is for your tokens. This is not a food app.)
 
 ![DietDrop eats a file, chews it and hands a slim version to the AI](docs/images/demo-en.gif)
 
