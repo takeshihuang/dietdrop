@@ -45,6 +45,29 @@ These are estimates from model size and memory. Models smaller than 4b are not o
 
 **Do I have to use Ollama?** No. Set everything up installs Ollama because it is the easiest route. If you already use [LM Studio](https://lmstudio.ai), turn on its local server (default port 1234, context length 8192 or more) and DietDrop uses the models you have instead of installing Ollama. Converting works without either.
 
+## Connect your AI
+
+Once connected, your AI reads what DietDrop converted by itself, with no copy and paste. The technology behind it is called MCP. You do not need to understand it, just do this once.
+
+![The Connect AI screen](docs/images/connect-en.png)
+
+1. **Feed the monster something first**, so there is something to test with.
+2. **Press Connect AI at the top right.** It lists the AI tools found on this Mac: Claude Code, Codex, Claude Desktop and Cursor. Press Connect next to the one you use.
+3. **Quit that AI completely, then open it again.** The red button only closes the window. Right-click the icon in the Dock and choose Quit. If you use it in Terminal, close that window and open a new one.
+4. **Paste this to your AI:**
+
+   ```
+   Use DietDrop to read my newest item and tell me the key points.
+   ```
+
+5. The first time, the AI may ask whether it can use DietDrop. Allow it.
+
+If it can tell you what is inside, you are connected. From then on, just say "analyze the newest item in DietDrop".
+
+**Not working?** First make sure you really quit and reopened the AI in step 3, which is the most common cause. If that does not help, press Reconnect in Connect AI and restart the AI again.
+
+**Your AI is not in the list?** Web chats cannot connect. Press Copy overview on a finished item and paste it. For other apps that support MCP, open "Set it up by hand" at the bottom of the screen and add that configuration.
+
 ## How to use it
 
 1. Drag files or folders to the monster, click its mouth to choose files, or paste a link.

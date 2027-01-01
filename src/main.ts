@@ -292,6 +292,11 @@ async function openConnect() {
       el("pre", { textContent: code }),
     );
   };
+  const tryCopy = button(t("copyCode"), async () => {
+    await navigator.clipboard.writeText(t("connectTry"));
+    tryCopy.textContent = t("copied");
+  });
+  const step = (title: string, ...body: HTMLElement[]) => el("li", {}, el("strong", { textContent: title }), ...body);
   const manual = el(
     "details",
     { open: rows.length === 0 },
@@ -304,7 +309,17 @@ async function openConnect() {
     t("connect"),
     el("p", { textContent: t("connectBody") }),
     ...(info.stable_path ? [] : [el("p", { className: "bad-text", textContent: t("moveApp") })]),
-    ...(rows.length ? rows : [el("p", { textContent: t("noAiFound") })]),
+    el(
+      "ol",
+      { className: "steps" },
+      step(t("connectStep1"), ...(rows.length ? rows : [el("p", { textContent: t("noAiFound") })])),
+      step(t("connectStep2"), el("p", { className: "hint", textContent: t("connectStep2Hint") })),
+      step(
+        t("connectStep3"),
+        el("div", { className: "option" }, el("div", {}, el("span", { textContent: t("connectTry") })), tryCopy),
+        el("p", { className: "hint", textContent: t("connectStep3Hint") }),
+      ),
+    ),
     el("p", { className: "hint", textContent: t("connectOther") }),
     manual,
   );

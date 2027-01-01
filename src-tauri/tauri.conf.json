@@ -32,11 +32,26 @@
     ],
     "icon": [
       "icons/icon.png",
-      "../build/DietDrop.icns"
+      "icons/icon.icns"
     ],
     "macOS": {
       "minimumSystemVersion": "14.0",
-      "signingIdentity": "-"
+      "signingIdentity": "-",
+      "dmg": {
+        "background": "dmg/background.tiff",
+        "windowSize": {
+          "width": 660,
+          "height": 470
+        },
+        "appPosition": {
+          "x": 170,
+          "y": 200
+        },
+        "applicationFolderPosition": {
+          "x": 490,
+          "y": 200
+        }
+      }
     },
     "resources": {
       "../dietdrop/*.py": "python/dietdrop/",
