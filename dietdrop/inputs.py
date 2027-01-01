@@ -9,7 +9,7 @@ from typing import Any
 from .analysis_pack import build_analysis_pack
 from .i18n import t
 from .images import IMAGE_EXTENSIONS
-from .mcp_server import handoff, overview
+from .mcp_server import full_content, overview
 from .paths import is_user_source_file
 from .setup_env import refresh_ytdlp, wake_ollama
 from .summarizer import OllamaSummarizer
@@ -110,7 +110,7 @@ def process_input(value: str, outbox: Path, summarizer: OllamaSummarizer | None 
         "title": pack_dir.name,
         "pack_dir": str(pack_dir),
         "overview": overview(pack_dir),
-        "handoff": handoff(pack_dir),
+        "content": full_content(pack_dir),
         "summary_status": result.get("summary_status", "not_requested"),
         "reused": result.get("status") == "video_pack_exists",
         "problem": problem,

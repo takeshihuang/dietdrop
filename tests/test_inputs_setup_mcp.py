@@ -180,15 +180,11 @@ class McpTests(unittest.TestCase):
         self.assertIn("chunks/chunk-001.md", text)
         self.assertNotIn("條款59", text)
 
-    def test_handoff_carries_content_without_paths_or_reading_instructions(self):
-        text = mcp_server.handoff(self.pack)
-        self.assertIn("條款0", text)
+    def test_copied_content_is_complete_and_has_no_paths(self):
+        text = mcp_server.full_content(self.pack)
+        self.assertIn("條款0 ", text)
+        self.assertIn("條款59", text)
         self.assertNotIn(str(self.root), text)
-        self.assertNotIn("full.md", text)
-        short = self.root / "短文.txt"
-        short.write_text("三月五日交貨", encoding="utf-8")
-        text = mcp_server.handoff(Path(build_analysis_pack(short, self.outbox)["pack_dir"]))
-        self.assertIn("三月五日交貨", text)
         self.assertNotIn("source_path", text)
 
     def test_read_chunk_and_search(self):

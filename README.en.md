@@ -84,7 +84,18 @@ To ask about an older item again, press Ask AI on its row. You can also just tel
 
 Your AI reads over [MCP](https://modelcontextprotocol.io). It can only read the output folder. It cannot change anything or reach your other files. When you press Connect, DietDrop adds only its own entry to that tool's settings. Config files it edits directly (Claude Desktop, Cursor, Antigravity) are backed up first.
 
-If your AI does not support MCP, press Copy content on a finished item and paste it.
+If your AI does not support MCP, press Copy content on a finished item and paste the full Markdown.
+
+### When does it save tokens?
+
+| How you use it | Does it save? |
+|---|---|
+| Over MCP, asking about one part of a long file | Saves the most. The AI reads the overview, then only the section it needs |
+| Over MCP, with a question that needs the whole file | Hardly at all. The AI still has to read everything |
+| Copy content, from a PDF | Usually. Many AIs also read each PDF page as an image, and plain text leaves that part out. Charts are lost too |
+| Copy content, from Excel, Word or plain text | Hardly at all, and sometimes slightly more. The gain is clean text that any AI can read |
+
+Summaries written by the local model are for finding the right section, and their numbers can be wrong. Have your AI check the original text for anything important.
 
 ## What you can drop in
 
@@ -102,7 +113,7 @@ What it cannot convert: files with a password or copy protection, content behind
 ## Good to know
 
 - **Send images straight to your AI.** Converting them does not save tokens, and it loses the picture, colors and layout. The app reminds you when you drop one in. Convert only if you just want the text.
-- **Savings depend on the content.** Long documents and videos save a lot. A one-page file saves almost nothing. Token counts in the app are estimates, not billing figures.
+- **Token counts in the app are estimates,** not billing figures. “Save up to” means the case where the overview alone answers your question.
 - **Local summaries can be wrong.** They help the AI find the right section. Check the section before quoting.
 - **Pages and videos behind a sign-in do not work.**
 - **Before downloading a video**, make sure the site's terms and your local law allow it.

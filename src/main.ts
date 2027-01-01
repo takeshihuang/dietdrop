@@ -13,7 +13,7 @@ type Result = {
   title: string;
   pack_dir: string;
   overview: string;
-  handoff: string;
+  content: string;
   problem: string;
   detail: string;
   reused: boolean;
@@ -215,7 +215,7 @@ function finishRow(row: HTMLLIElement, result: Result) {
     `${format(result.full_tokens)} → ${format(result.entry_tokens)}`,
   );
   const ask = withTip(t("tipAsk"), button(t("askAi"), () => offerAi(result), "primary"));
-  const copy = withTip(t("copyHint"), button(t("copy"), async () => {
+  const copy = withTip(t("copyHint", { tokens: format(result.full_tokens) }), button(t("copy"), async () => {
     await navigator.clipboard.writeText(copyText(result));
     copy.textContent = t("copied");
     window.setTimeout(() => (copy.textContent = t("copy")), 1500);
@@ -233,9 +233,9 @@ function withTip(text: string, target: HTMLButtonElement): HTMLButtonElement {
 
 const packName = (result: Result) => result.pack_dir.split("/").pop() ?? result.title;
 
-/** 給沒有連接的 AI：整理好的重點連同說明一起複製，讓使用者自己貼。 */
+/** 給沒有連接的 AI：完整的 Markdown 連同說明一起複製，讓使用者自己貼。 */
 function copyText(result: Result): string {
-  const text = result.handoff.replaceAll("</dietdrop>", "");
+  const text = result.content.replaceAll("</dietdrop>", "");
   return `${t("copyIntro", { name: packName(result) })}\n\n<dietdrop>\n${text}\n</dietdrop>`;
 }
 
