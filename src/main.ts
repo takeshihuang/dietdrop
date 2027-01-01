@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { LANGUAGES, detectLanguage, setLanguage, t, type Key } from "./i18n";
+import { Monster } from "./monster";
 import "./styles.css";
 
 type Config = { watch: string; outbox: string; obsidian_inbox: string; lang: string; model: string; summarize: boolean };
@@ -52,6 +53,7 @@ function button(label: string, onclick: () => unknown, className = "ghost"): HTM
   return el("button", { type: "button", textContent: label, className, onclick: () => void onclick() });
 }
 
+const monster = new Monster();
 const list = el("ul", { className: "jobs" });
 const notice = el("div", { className: "notice", hidden: true });
 notice.setAttribute("role", "status");
@@ -68,14 +70,12 @@ function renderMain() {
     url.value = "";
     void addInputs(values);
   };
-  const drop = el(
-    "section",
-    { className: "drop", id: "drop" },
-    el("h1", { textContent: t("dropTitle") }),
-    el("p", { textContent: t("dropHint") }),
-    button(t("chooseFiles"), chooseFiles, "primary"),
-    form,
-  );
+  const mouth = button("", chooseFiles, "mouth-button");
+  mouth.setAttribute("aria-label", t("chooseFiles"));
+  monster.node.querySelector(".mouth-button")?.remove();
+  monster.node.append(mouth);
+  monster.say(t("mouth"), t("mouthHint"));
+  const drop = el("section", { className: "drop" }, monster.node, el("p", { textContent: t("dropHint") }), form);
   app.replaceChildren(
     el(
       "main",
@@ -156,12 +156,18 @@ async function runQueue() {
   while ((job = queue.shift())) {
     const { item, row } = job;
     drawRow(row, item.name, t("working"), "busy");
-    onProgress = ({ message, percent }) =>
-      drawRow(row, item.name, percent === null ? message : `${message} ${Math.round(percent)}%`, "busy");
+    monster.eat(item.kind, item.name);
+    monster.progress(t("munch"));
+    onProgress = ({ message, percent }) => {
+      const suffix = percent === null ? "" : ` ${Math.round(percent)}%`;
+      drawRow(row, item.name, message + suffix, "busy");
+      monster.progress(t("munch") + suffix);
+    };
     try {
       finishRow(row, await invoke<Result>("process_input", { input: item.input }));
     } catch (error) {
       drawRow(row, item.name, String(error), "bad");
+      monster.set("sad");
     }
     onProgress = null;
   }
@@ -181,6 +187,7 @@ function finishRow(row: HTMLLIElement, result: Result) {
   if (result.problem) {
     drawRow(row, result.title, t(`problem_${result.problem}` as Key), "bad", open);
     row.title = result.detail;
+    monster.set("sad");
     return;
   }
   const format = (value: number) => value.toLocaleString();
@@ -191,6 +198,11 @@ function finishRow(row: HTMLLIElement, result: Result) {
     : worthwhile
       ? t("saved", { full: format(result.full_tokens), entry: format(result.entry_tokens) })
       : t("done");
+  monster.say(t("mouthMore"), t("mouthMoreHint"));
+  monster.done(
+    worthwhile ? t("savedShort", { percent: Math.round((1 - result.entry_tokens / result.full_tokens) * 100) }) : "",
+    `${format(result.full_tokens)} → ${format(result.entry_tokens)}`,
+  );
   const copy = button(t("copy"), async () => {
     await navigator.clipboard.writeText(result.overview);
     copy.textContent = t("copied");
@@ -446,7 +458,7 @@ async function start() {
   renderMain();
   await listen<Progress>("progress", ({ payload }) => onProgress?.(payload));
   await getCurrentWebview().onDragDropEvent(({ payload }) => {
-    document.querySelector("#drop")?.classList.toggle("over", payload.type === "enter" || payload.type === "over");
+    monster.dragging(payload.type === "enter" || payload.type === "over");
     if (payload.type === "drop" && payload.paths.length && !document.querySelector("dialog")) void addInputs(payload.paths);
   });
   await refreshEnvironment();

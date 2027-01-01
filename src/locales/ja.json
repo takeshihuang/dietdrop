@@ -1,10 +1,9 @@
 {
   "tagline": "ファイルや動画を入れて、AIのトークンを節約",
-  "dropTitle": "ここにドロップ",
   "dropHint": "文書、PDF、動画、録音、フォルダに対応",
   "chooseFiles": "ファイルを選択",
   "urlPlaceholder": "または動画やウェブページのURLを貼り付け",
-  "add": "追加",
+  "add": "あげる",
   "connect": "AIと接続",
   "settings": "設定",
   "close": "閉じる",
@@ -70,5 +69,11 @@
   "imported": "{count}件取り込みました",
   "archived": "{count}件移動しました",
   "needSetup": "変換には基本ツールが必要です",
-  "copyCode": "コピー"
+  "copyCode": "コピー",
+  "mouth": "ちょうだい",
+  "mouthHint": "クリックで選択",
+  "mouthMore": "もっと！",
+  "mouthMoreHint": "もう一つどうぞ",
+  "munch": "もぐもぐ",
+  "savedShort": "トークン{percent}%節約"
 }

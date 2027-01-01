@@ -44,14 +44,14 @@ select {
 .shell {
   min-height: 100vh;
   padding: 20px 28px 32px;
-  background: radial-gradient(circle at 50% -10%, rgba(0, 102, 255, 0.2), transparent 45%), var(--bg);
+  background: radial-gradient(circle at 50% 240px, rgba(70, 80, 255, 0.24), transparent 420px), var(--bg);
 }
 
 header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 18px;
+  margin-bottom: 4px;
 }
 
 .brand {
@@ -71,38 +71,19 @@ header {
 .drop {
   display: grid;
   justify-items: center;
-  gap: 10px;
-  padding: 56px 28px 28px;
-  border: 2px dashed #333333;
-  border-radius: 12px;
-  background: rgba(20, 20, 20, 0.7);
   text-align: center;
-  transition: border-color 200ms ease, box-shadow 200ms ease;
-}
-
-.drop.over {
-  border-color: var(--blue);
-  border-style: solid;
-  box-shadow: var(--glow);
-}
-
-h1 {
-  font-size: 44px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
 }
 
 .drop p {
-  margin-bottom: 10px;
+  margin-top: 6px;
   color: var(--muted);
 }
 
 .url-row {
   display: flex;
   gap: 8px;
-  width: 100%;
-  margin-top: 26px;
+  width: min(100%, 560px);
+  margin-top: 14px;
 }
 
 .url-row input {
@@ -153,6 +134,10 @@ button:disabled {
 :focus-visible {
   outline: 2px solid var(--cyan);
   outline-offset: 2px;
+}
+
+.url-row :is(input, button) {
+  border-radius: 21px;
 }
 
 .primary {

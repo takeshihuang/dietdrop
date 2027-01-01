@@ -1,10 +1,9 @@
 {
   "tagline": "文件、视频丢进去，帮 AI 省 token",
-  "dropTitle": "把东西丢进来",
   "dropHint": "文档、PDF、视频、录音、文件夹都可以",
   "chooseFiles": "选择文件",
   "urlPlaceholder": "或粘贴视频、网页的网址",
-  "add": "添加",
+  "add": "喂它",
   "connect": "连接 AI",
   "settings": "设置",
   "close": "关闭",
@@ -70,5 +69,11 @@
   "imported": "已导入 {count} 个",
   "archived": "已收起 {count} 个",
   "needSetup": "要先装基本工具才能转换",
-  "copyCode": "复制"
+  "copyCode": "复制",
+  "mouth": "丢进来",
+  "mouthHint": "或点我选文件",
+  "mouthMore": "还要！",
+  "mouthMoreHint": "再丢一个",
+  "munch": "嚼嚼嚼",
+  "savedShort": "省了 {percent}% token"
 }

@@ -1,10 +1,9 @@
 {
   "tagline": "Drop files and videos in. Spend fewer AI tokens.",
-  "dropTitle": "Drop anything here",
   "dropHint": "Documents, PDFs, videos, recordings or folders",
   "chooseFiles": "Choose files",
   "urlPlaceholder": "Or paste a video or web page link",
-  "add": "Add",
+  "add": "Feed",
   "connect": "Connect AI",
   "settings": "Settings",
   "close": "Close",
@@ -70,5 +69,11 @@
   "imported": "Imported {count}",
   "archived": "Archived {count}",
   "needSetup": "Install the basics before converting",
-  "copyCode": "Copy"
+  "copyCode": "Copy",
+  "mouth": "Feed me",
+  "mouthHint": "or click to choose files",
+  "mouthMore": "More!",
+  "mouthMoreHint": "Drop another one",
+  "munch": "Munching",
+  "savedShort": "{percent}% fewer tokens"
 }

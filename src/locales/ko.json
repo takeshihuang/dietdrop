@@ -1,10 +1,9 @@
 {
   "tagline": "파일과 동영상을 넣고 AI 토큰을 아끼세요",
-  "dropTitle": "여기에 놓으세요",
   "dropHint": "문서, PDF, 동영상, 녹음, 폴더 모두 가능",
   "chooseFiles": "파일 선택",
   "urlPlaceholder": "또는 동영상이나 웹페이지 링크 붙여넣기",
-  "add": "추가",
+  "add": "먹이기",
   "connect": "AI 연결",
   "settings": "설정",
   "close": "닫기",
@@ -70,5 +69,11 @@
   "imported": "{count}개 가져옴",
   "archived": "{count}개 옮김",
   "needSetup": "변환하려면 기본 도구를 먼저 설치하세요",
-  "copyCode": "복사"
+  "copyCode": "복사",
+  "mouth": "넣어 줘",
+  "mouthHint": "클릭해서 파일 선택",
+  "mouthMore": "더 줘!",
+  "mouthMoreHint": "하나 더 넣기",
+  "munch": "냠냠",
+  "savedShort": "토큰 {percent}% 절약"
 }

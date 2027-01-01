@@ -8,7 +8,7 @@ Videos, recordings, documents and web pages all go into one window, and DietDrop
 
 (The diet is for your tokens. This is not a food app.)
 
-![Main window](docs/images/main-en.png)
+![DietDrop eats a file, chews it and hands a slim version to the AI](docs/images/demo-en.gif)
 
 ## Download
 
@@ -31,7 +31,7 @@ The assistant checks your chip, memory and disk space, and marks which local mod
 
 ## How to use it
 
-1. Drag in files or folders, or paste a link.
+1. Drag files or folders to the monster, click its mouth to choose files, or paste a link.
 2. Tell your AI: "Analyze the latest one in DietDrop."
 
 Step 2 needs a one-time connection. Press Connect AI at the top right, then paste the command for Claude Code or Codex, or add the settings to Claude Desktop or Cursor. This uses [MCP](https://modelcontextprotocol.io). The AI can only read the output folder. It cannot change anything or reach your other files.

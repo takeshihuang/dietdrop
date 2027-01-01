@@ -1,0 +1,265 @@
+/* 固定長寬比，嘴巴按鈕才能用百分比對準 */
+.monster {
+  position: relative;
+  height: clamp(250px, 54vh, 480px);
+  max-width: 100%;
+  aspect-ratio: 720 / 590;
+}
+
+.monster svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* 嘴巴上面的透明按鈕：點嘴巴選檔案，鍵盤也按得到 */
+.mouth-button {
+  position: absolute;
+  left: 23%;
+  top: 54%;
+  width: 34.5%;
+  height: 28.5%;
+  padding: 0;
+  border: 0;
+  border-radius: 24px 24px 50% 50%;
+  background: none;
+}
+
+.mouth-button:hover:not(:disabled) {
+  box-shadow: none;
+}
+
+.m-breathe {
+  transform-origin: 330px 590px;
+  animation: m-breathe 3.6s ease-in-out infinite;
+}
+
+.m-hair {
+  animation: m-sway 3.2s ease-in-out infinite alternate;
+}
+
+.m-blink {
+  transform-origin: 330px 284px;
+  animation: m-blink 4.8s infinite;
+}
+
+.m-belly,
+.m-mouth,
+.m-pupils {
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.m-belly {
+  transform-origin: 330px 580px;
+}
+
+.m-mouth {
+  transform-origin: 330px 420px;
+}
+
+/* 預設藏起來，各狀態再打開自己需要的 */
+.m-eyes-happy,
+.m-brows,
+.m-chew,
+.m-cheeks,
+.m-frown,
+.m-progress,
+.m-bite,
+.m-out {
+  visibility: hidden;
+}
+
+.m-badge.empty {
+  display: none;
+}
+
+/* 檔案拖過來 */
+[data-state="hungry"] .m-mouth {
+  transform: scale(1.1, 1.14);
+}
+
+[data-state="hungry"] .m-belly {
+  transform: scale(1.03);
+}
+
+[data-state="hungry"] .m-pupils {
+  transform: translateY(-8px);
+}
+
+[data-state="hungry"] .m-hair {
+  animation-duration: 0.35s;
+}
+
+[data-state="hungry"] .m-dash {
+  stroke-width: 6px;
+}
+
+/* 吞下去，然後嚼 */
+[data-state="eat"] :is(.m-chew, .m-cheeks, .m-progress, .m-eyes-happy) {
+  visibility: visible;
+  transition: visibility 0s 620ms;
+}
+
+[data-state="eat"] :is(.m-mouth, .m-eyes-open) {
+  visibility: hidden;
+  transition: visibility 0s 620ms;
+}
+
+[data-state="eat"] .m-belly {
+  transform: scale(1.1, 1.02);
+  transition-delay: 620ms;
+}
+
+[data-state="eat"] .m-bite {
+  visibility: visible;
+  animation: m-bite 620ms cubic-bezier(0.5, 0, 0.9, 0.6) forwards;
+}
+
+.m-chew {
+  transform-origin: 330px 392px;
+  animation: m-chew 0.42s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+
+[data-state="eat"] .m-chew {
+  animation-play-state: running;
+}
+
+[data-state="eat"] .m-breathe {
+  animation-duration: 0.84s;
+}
+
+/* 吐出瘦身版 */
+[data-state="done"] .m-out {
+  visibility: visible;
+}
+
+[data-state="done"] .m-belly {
+  transform: scale(0.96, 1);
+}
+
+.m-ribbon {
+  stroke-dasharray: 100 120;
+}
+
+[data-state="done"] .m-ribbon {
+  animation: m-ribbon 900ms ease-out backwards;
+}
+
+[data-state="done"] :is(.m-ribbon-text, .m-out > path:first-child) {
+  animation: m-fade 400ms 800ms backwards;
+}
+
+.m-badge {
+  transform-origin: 650px 555px;
+}
+
+[data-state="done"] .m-badge {
+  animation: m-pop 420ms 1000ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+[data-state="done"] .m-chip {
+  animation:
+    m-pop 420ms 700ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards,
+    m-pulse 2s 1.3s ease-in-out infinite;
+}
+
+/* 吃壞肚子：讀不出內容 */
+[data-state="sad"] :is(.m-frown, .m-brows) {
+  visibility: visible;
+}
+
+[data-state="sad"] .m-mouth {
+  visibility: hidden;
+}
+
+[data-state="sad"] .m-belly {
+  transform: scale(1.02, 0.96);
+}
+
+@keyframes m-breathe {
+  50% {
+    transform: scale(1.012, 0.985);
+  }
+}
+
+@keyframes m-sway {
+  from {
+    transform: rotate(-3.5deg);
+  }
+  to {
+    transform: rotate(3.5deg);
+  }
+}
+
+@keyframes m-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes m-chew {
+  from {
+    transform: scale(1.04, 1.1);
+  }
+  to {
+    transform: scale(0.88, 0.25) translateY(20px);
+  }
+}
+
+@keyframes m-bite {
+  from {
+    transform: translate(330px, 60px) rotate(-14deg) scale(1.5);
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(330px, 430px) rotate(30deg) scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes m-ribbon {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes m-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes m-pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes m-pulse {
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .monster * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .m-bite {
+    visibility: hidden !important;
+  }
+}

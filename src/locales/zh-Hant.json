@@ -1,10 +1,9 @@
 {
   "tagline": "檔案、影片丟進去，幫 AI 省 token",
-  "dropTitle": "把東西丟進來",
   "dropHint": "文件、PDF、影片、錄音、資料夾都可以",
   "chooseFiles": "選擇檔案",
   "urlPlaceholder": "或貼上影片、網頁的網址",
-  "add": "加入",
+  "add": "餵牠",
   "connect": "連接 AI",
   "settings": "設定",
   "close": "關閉",
@@ -70,5 +69,11 @@
   "imported": "已匯入 {count} 個",
   "archived": "已收起 {count} 個",
   "needSetup": "要先裝基本工具才能轉換",
-  "copyCode": "複製"
+  "copyCode": "複製",
+  "mouth": "丟進來",
+  "mouthHint": "或點我選檔案",
+  "mouthMore": "還要！",
+  "mouthMoreHint": "再丟一個",
+  "munch": "嚼嚼嚼",
+  "savedShort": "省了 {percent}% token"
 }

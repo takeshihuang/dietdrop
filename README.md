@@ -8,7 +8,7 @@
 
 （diet 是幫 token 減肥，跟飲食無關。）
 
-![主畫面](docs/images/main.png)
+![DietDrop 吃下檔案、嚼一嚼、吐出精簡版的動畫](docs/images/demo.gif)
 
 ## 下載
 
@@ -31,7 +31,7 @@
 
 ## 怎麼用
 
-1. 把檔案、資料夾拖進窗口，或貼上網址。
+1. 把檔案、資料夾拖給小怪獸，或點牠的嘴巴選檔案，網址用貼的。
 2. 到你的 AI 說：「分析 DietDrop 最新那份。」
 
 第 2 步要先連接一次：按右上角「連接 AI」，照畫面把指令貼給 Claude Code 或 Codex，或把設定加進 Claude Desktop、Cursor。這是透過 [MCP](https://modelcontextprotocol.io) 連線，AI 只能讀輸出資料夾，不能修改，也碰不到其他檔案。
