@@ -7,7 +7,7 @@ import "./styles.css";
 
 const AI_NAMES: Record<string, string> = { claude_code: "Claude Code", codex: "Codex", claude_desktop: "Claude Desktop", cursor: "Cursor", antigravity: "Antigravity" };
 
-type Config = { watch: string; outbox: string; obsidian_inbox: string; lang: string; model: string; summarize: boolean };
+type Config = { watch: string; outbox: string; obsidian_inbox: string; lang: string; model: string; summarize: boolean; clean_days: number };
 type Item = { input: string; kind: string; name: string };
 type Result = {
   title: string;
@@ -42,7 +42,7 @@ type Job = { item: Item; row: HTMLLIElement };
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
 // 瀏覽器預覽時沒有這些欄位，先給安全的預設值
-let config: Config = { watch: "", outbox: "", obsidian_inbox: "", lang: "", model: "", summarize: true };
+let config: Config = { watch: "", outbox: "", obsidian_inbox: "", lang: "", model: "", summarize: true, clean_days: 30 };
 let environment: Environment | null = null;
 let onProgress: ((progress: Progress) => void) | null = null;
 const queue: Job[] = [];
@@ -66,10 +66,27 @@ function button(label: string, onclick: () => unknown, className = "ghost"): HTM
 
 const monster = new Monster();
 const list = el("ul", { className: "jobs" });
+const listBar = el("div", { className: "list-bar", hidden: true });
+let offered: HTMLLIElement | null = null; // 提示框正在問的是哪一列
 const notice = el("div", { className: "notice", hidden: true });
 notice.setAttribute("role", "status");
 
+/** 只清畫面上的清單，轉好的檔案都還在。正在處理的那一列不動。 */
+function removeRow(row: HTMLLIElement) {
+  const waiting = queue.findIndex((job) => job.row === row);
+  if (waiting >= 0) queue.splice(waiting, 1);
+  row.remove();
+  if (offered === row) {
+    offered = null;
+    notice.hidden = true;
+  }
+  listBar.hidden = list.children.length === 0;
+}
+
 function renderMain() {
+  listBar.replaceChildren(
+    withTip(t("clearListTip"), button(t("clearList"), () => [...list.querySelectorAll<HTMLLIElement>(".job:not(.busy)")].forEach(removeRow), "text")),
+  );
   const url = el("input", { type: "text", placeholder: t("urlPlaceholder"), spellcheck: false });
   url.setAttribute("aria-label", t("urlPlaceholder"));
   const form = el("form", { className: "url-row" }, url, el("button", { type: "submit", className: "ghost", textContent: t("add") }));
@@ -99,12 +116,14 @@ function renderMain() {
       ),
       drop,
       notice,
+      listBar,
       list,
     ),
   );
 }
 
 function showNotice(text: string, ...actions: HTMLButtonElement[]) {
+  offered = null;
   notice.replaceChildren(el("p", { textContent: text }), ...(actions.length ? [el("div", { className: "actions" }, ...actions)] : []));
   notice.classList.remove("warn");
   notice.hidden = false;
@@ -154,6 +173,7 @@ function enqueue(items: Item[]) {
     const row = el("li", { className: "job" });
     drawRow(row, item.name, t("waiting"), "");
     list.prepend(row);
+    listBar.hidden = false;
     queue.push({ item, row });
   }
   void runQueue();
@@ -187,9 +207,11 @@ async function runQueue() {
 
 function drawRow(row: HTMLLIElement, title: string, status: string, state: string, ...actions: HTMLButtonElement[]) {
   row.className = `job ${state}`;
+  const remove = withTip(t("removeTip"), button("✕", () => removeRow(row), "text remove"));
+  remove.setAttribute("aria-label", t("remove"));
   row.replaceChildren(
     el("div", { className: "job-text" }, el("strong", { textContent: title, title }), el("span", { textContent: status })),
-    el("div", { className: "actions" }, ...actions),
+    el("div", { className: "actions" }, ...actions, ...(state === "busy" ? [] : [remove])),
   );
 }
 
@@ -214,14 +236,14 @@ function finishRow(row: HTMLLIElement, result: Result) {
     worthwhile ? t("savedShort", { percent: Math.round((1 - result.entry_tokens / result.full_tokens) * 100) }) : "",
     `${format(result.full_tokens)} → ${format(result.entry_tokens)}`,
   );
-  const ask = withTip(t("tipAsk"), button(t("askAi"), () => offerAi(result), "primary"));
+  const ask = withTip(t("tipAsk"), button(t("askAi"), () => offerAi(result, row), "primary"));
   const copy = withTip(t("copyHint", { tokens: format(result.full_tokens) }), button(t("copy"), async () => {
     await navigator.clipboard.writeText(copyText(result));
     copy.textContent = t("copied");
     window.setTimeout(() => (copy.textContent = t("copy")), 1500);
   }));
   drawRow(row, result.title, status, "ok", ask, copy, withTip(t("tipOpen"), open));
-  if (queue.length === 0 && !notice.classList.contains("warn")) void offerAi(result);
+  if (queue.length === 0 && !notice.classList.contains("warn")) void offerAi(result, row);
 }
 
 /** 滑鼠移上去就顯示說明；鍵盤切到按鈕時也會出現。 */
@@ -240,15 +262,17 @@ function copyText(result: Result): string {
 }
 
 /** 轉好之後的下一步：列出已連接的 AI，按一下就打開它，只帶檔名，內容由它透過 MCP 自己讀，最省 token。 */
-async function offerAi(result: Result, message = "") {
+async function offerAi(result: Result, row: HTMLLIElement, message = "") {
   const tools = await invoke<AiTools>("ai_tools").then((info) => info.tools.filter((tool) => tool.connected && tool.found), () => []);
+  if (!row.isConnected) return; // 等待時已經被清掉
   if (!tools.length) {
     showNotice(t("askNone"), button(t("connect"), openConnect, "primary"));
+    offered = row;
     return;
   }
   const choices = tools.map(({ id, needs_restart }) =>
     withTip(t("tipOpenAi", { name: AI_NAMES[id] }), button(AI_NAMES[id], async () => {
-      if (needs_restart) return void offerAi(result, t("needsRestart", { name: AI_NAMES[id] }));
+      if (needs_restart) return void offerAi(result, row, t("needsRestart", { name: AI_NAMES[id] }));
       const prompt = t("askPrompt", { name: packName(result) });
       await navigator.clipboard.writeText(prompt); // 萬一沒填進去，還能自己貼
       const { opened } = await invoke<{ opened: boolean }>("ask_ai", { target: id, prompt }).catch(() => ({ opened: false }));
@@ -256,6 +280,7 @@ async function offerAi(result: Result, message = "") {
     }, "primary")),
   );
   showNotice(t("askWhich", { name: result.title }), ...choices);
+  offered = row;
   const hint = el("p", { className: "hint", textContent: message || t("askHint") });
   notice.append(hint);
 }
@@ -411,7 +436,19 @@ function openSettings() {
     return el("div", { className: "field" }, el("label", { textContent: t(key === "outbox" ? "outbox" : "obsidian") }), path, pick);
   };
 
+  const keep = el("select", {});
+  for (const days of [7, 30, 90, 0]) {
+    keep.append(el("option", { value: String(days), textContent: days ? t("cleanAfter", { days }) : t("cleanOff"), selected: days === config.clean_days }));
+  }
+  keep.onchange = () => updateConfig({ clean_days: Number(keep.value) });
+
   const result = el("p", { className: "hint" });
+  const cleanNow = button(t("cleanNow"), async () => {
+    cleanNow.disabled = true;
+    result.textContent = t("working");
+    result.textContent = (await cleanAudio(0)) || t("cleanNothing");
+    cleanNow.disabled = false;
+  });
   const act = (command: string, message: Key) => async () => {
     try {
       const { count } = await invoke<{ count: number }>(command);
@@ -429,6 +466,8 @@ function openSettings() {
     el("div", { className: "field" }, el("label", { textContent: t("language") }), language),
     el("div", { className: "field" }, el("label", { textContent: t("summarize") }), summarize),
     el("div", { className: "field" }, el("label", { textContent: t("model") }), model),
+    el("div", { className: "field" }, el("label", { textContent: t("cleanTitle") }), keep, cleanNow),
+    el("p", { className: "hint", textContent: t("cleanHint") }),
     folder("outbox"),
     folder("obsidian_inbox"),
     actions,
@@ -607,6 +646,16 @@ async function updateConfig(change: Partial<Config>) {
   }
 }
 
+/** 把用過的音訊檔移到垃圾桶，回傳要給使用者看的結果；沒有東西可整理就回傳空字串。 */
+async function cleanAudio(days: number): Promise<string> {
+  try {
+    const { count, mb, failed } = await invoke<{ count: number; mb: number; failed: number }>("clean_audio", { days });
+    return [count ? t("cleaned", { count, mb }) : "", failed ? t("cleanFailed", { count: failed }) : ""].filter(Boolean).join("\n");
+  } catch (error) {
+    return explain(error);
+  }
+}
+
 async function start() {
   try {
     config = await invoke<Config>("load_config");
@@ -622,7 +671,11 @@ async function start() {
     if (payload.type === "drop" && payload.paths.length && !document.querySelector("dialog")) void addInputs(payload.paths);
   });
   await refreshEnvironment();
-  if (!environment?.ready) await openSetup();
+  if (!environment?.ready) return openSetup();
+  if (config.clean_days) {
+    const message = await cleanAudio(config.clean_days);
+    if (message && notice.hidden) showNotice(message);
+  }
 }
 
 void start();

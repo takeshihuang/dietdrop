@@ -19,6 +19,13 @@ struct AppConfig {
     model: String,
     #[serde(default = "default_true")]
     summarize: bool,
+    /// 音訊檔留幾天；0 是不整理
+    #[serde(default = "default_clean_days")]
+    clean_days: u32,
+}
+
+fn default_clean_days() -> u32 {
+    30
 }
 
 fn default_true() -> bool {
@@ -34,6 +41,7 @@ fn default_config(home: &str) -> AppConfig {
         lang: String::new(),
         model: String::new(),
         summarize: true,
+        clean_days: default_clean_days(),
     }
 }
 
@@ -294,6 +302,11 @@ fn clean_outbox(app: tauri::AppHandle) -> Result<Value, String> {
     run_python_cli(&app, &["clean-outbox", "--outbox", &load_config()?.outbox])
 }
 
+#[tauri::command(async)]
+fn clean_audio(app: tauri::AppHandle, days: u32) -> Result<Value, String> {
+    run_python_cli(&app, &["clean-audio", "--outbox", &load_config()?.outbox, "--days", &days.to_string()])
+}
+
 #[tauri::command]
 fn load_config() -> Result<AppConfig, String> {
     let home = current_home()?;
@@ -391,6 +404,7 @@ fn main() {
             ask_ai,
             import_all_to_obsidian,
             clean_outbox,
+            clean_audio,
             load_config,
             save_config,
             choose_paths,
@@ -427,6 +441,7 @@ mod tests {
         let config: AppConfig =
             serde_json::from_str(r#"{"watch":"/w","outbox":"/o","obsidian_inbox":"/v"}"#).unwrap();
         assert!(config.summarize);
+        assert_eq!(config.clean_days, 30);
         assert_eq!(config.obsidian_inbox, "/v");
         assert_eq!(config.lang, "");
     }

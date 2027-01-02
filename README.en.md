@@ -115,6 +115,8 @@ What it cannot convert: files with a password or copy protection, content behind
 - **Send images straight to your AI.** Converting them does not save tokens, and it loses the picture, colors and layout. The app reminds you when you drop one in. Convert only if you just want the text.
 - **Token counts in the app are estimates,** not billing figures. “Save up to” means the case where the overview alone answers your question.
 - **Local summaries can be wrong.** They help the AI find the right section. Check the section before quoting.
+- **It cleans up after itself.** Videos without subtitles need their audio downloaded first, and that takes the most space. Once a transcript is more than 30 days old, DietDrop moves its audio file to the Trash the next time you open the app. Your Markdown and original files are never touched. Change the number of days or turn this off in Settings → Automatic cleanup.
+- **Clear list only clears the screen.** Your converted files stay. To delete one, press Open folder on its row and move the whole folder to the Trash.
 - **Pages and videos behind a sign-in do not work.**
 - **Before downloading a video**, make sure the site's terms and your local law allow it.
 - **Where your data goes:** conversion, recognition, transcription and summaries all run on your Mac. The network is used to fetch links you paste, to download tools, and when your own AI reads the content.

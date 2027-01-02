@@ -1,6 +1,6 @@
 [package]
 name = "dietdrop"
-version = "1.1.5"
+version = "1.1.6"
 description = "Turn documents, videos and web pages into Markdown that AI can read cheaply"
 license = "MIT"
 authors = ["TakeshiHuang"]

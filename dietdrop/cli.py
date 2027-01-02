@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from .analysis_pack import build_analysis_pack
+from .cleanup import clean_audio
 from .connect import ai_tools, ask_ai, connect_ai
 from .inputs import expand_inputs, process_input
 from .local_ai import RECOMMENDED_MODEL, inspect_local_ai, test_summary
@@ -201,6 +202,10 @@ def main() -> None:
     clean_parser = subparsers.add_parser("clean-outbox")
     clean_parser.add_argument("--outbox", required=True)
 
+    audio_parser = subparsers.add_parser("clean-audio", help="把用過的音訊檔移到垃圾桶")
+    audio_parser.add_argument("--outbox", required=True)
+    audio_parser.add_argument("--days", type=int, required=True)
+
     refresh_parser = subparsers.add_parser("refresh-latest")
     refresh_parser.add_argument("--obsidian-inbox", required=True)
 
@@ -252,6 +257,8 @@ def main() -> None:
             result = archive_processed_sources(watch=Path(args.watch))
         elif args.command == "clean-outbox":
             result = clean_outbox(outbox=Path(args.outbox))
+        elif args.command == "clean-audio":
+            result = clean_audio(outbox=Path(args.outbox), days=args.days)
         elif args.command == "local-ai-status":
             result = local_ai_status()
         elif args.command == "expand":

@@ -469,3 +469,26 @@ summary {
 .drop {
   grid-template-columns: minmax(0, 1fr);
 }
+
+.list-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.list-bar[hidden] {
+  display: none;
+}
+
+.list-bar + .jobs {
+  margin-top: 4px;
+}
+
+.list-bar [data-tip]::after {
+  left: auto;
+  right: 0;
+}
+
+.field button {
+  white-space: nowrap;
+}
